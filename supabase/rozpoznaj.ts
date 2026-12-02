@@ -1,8 +1,9 @@
 // Mendel & Labyrint – rozpoznávanie odfotených vecí v Brne (Supabase Edge Function "rozpoznaj")
-// Potrebuje tajný kľúč ANTHROPIC_KEY (Edge Functions → Secrets).
+// Potrebuje tajný kľúč GEMINI_KEY (zadarmo z aistudio.google.com) alebo ANTHROPIC_KEY (Edge Functions → Secrets).
 // Pri nasadení vypnite "Verify JWT" – funkcia si sama overí kód žiaka a limit 10 fotiek.
 
 const MODEL = "claude-haiku-5-5";
+const GEMINI_MODEL = "gemini-flash-lite-latest";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "apikey, authorization, content-type, x-client-info",
@@ -15,8 +16,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const { code, img, tema } = await req.json();
+    const gkey = Deno.env.get("GEMINI_KEY");
     const key = Deno.env.get("ANTHROPIC_KEY");
-    if (!key) return json({ ok: false, error: "Rozpoznávanie fotiek nie je zapnuté" });
+    if (!gkey && !key) return json({ ok: false, error: "Rozpoznávanie fotiek nie je zapnuté" });
 
     if (typeof img !== "string" || img.length > 3_000_000) return json({ ok: false, error: "Fotka je príliš veľká" }, 400);
 
@@ -39,21 +41,38 @@ Deno.serve(async (req) => {
       `Ak to súvisí s ich témou podcastu "${String(tema).slice(0, 120)}", pridaj jednu vetu, ako to môžu v podcaste použiť. ` +
       "Ak si nie si istý, čo na fotke je, povedz to otvorene, opíš len to, čo naozaj vidíš, a nič si nevymýšľaj.";
 
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: 500,
-        messages: [{ role: "user", content: [
-          { type: "image", source: { type: "base64", media_type: "image/jpeg", data: img } },
-          { type: "text", text: prompt },
-        ] }],
-      }),
-    });
-    const j = await r.json();
-    if (!j.content) { await rpc("vrat_fotku").catch(() => null); return json({ ok: false, error: "AI neodpovedala" }, 502); }
-    return json({ ok: true, zostava, text: j.content.map((c: { text?: string }) => c.text ?? "").join("").trim() });
+    let text = "";
+    try {
+      if (gkey) {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+          method: "POST",
+          headers: { "x-goog-api-key": gkey, "content-type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ inline_data: { mime_type: "image/jpeg", data: img } }, { text: prompt }] }],
+            generationConfig: { maxOutputTokens: 600 },
+          }),
+        });
+        const j = await r.json();
+        text = (j.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join("").trim();
+      } else {
+        const r = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: { "x-api-key": key!, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+          body: JSON.stringify({
+            model: MODEL,
+            max_tokens: 500,
+            messages: [{ role: "user", content: [
+              { type: "image", source: { type: "base64", media_type: "image/jpeg", data: img } },
+              { type: "text", text: prompt },
+            ] }],
+          }),
+        });
+        const j = await r.json();
+        text = (j.content ?? []).map((c: { text?: string }) => c.text ?? "").join("").trim();
+      }
+    } catch (_e) { text = ""; }
+    if (!text) { await rpc("vrat_fotku").catch(() => null); return json({ ok: false, error: "AI neodpovedala" }, 502); }
+    return json({ ok: true, zostava, text });
   } catch (_e) {
     return json({ ok: false, error: "Chyba servera" }, 500);
   }
