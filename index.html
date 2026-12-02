@@ -457,15 +457,60 @@ function rPodcast(){
    <div class="meter"><i id="lenBar" style="width:${Math.min(100,min/8*100)}%;background:${min>8?"var(--pink)":"var(--grn)"}"></i></div>
    ${PARTS.map(([k,l,p])=>field(k,l,p)).join("")}
    <button class="btn g" id="copy" style="margin-top:14px">Skopírovať scenár</button></div>
+  <div class="card" id="finCard"><h3>Finálna verzia podcastu</h3>
+   <p class="note">Hotový podcast (najviac 8 minút) nahrajte napríklad v Diktafóne a sem ho pošlite ako súbor. Stačí, keď to urobí jeden z dvojice. Na odoslanie potrebujete internet.</p>
+   <div id="finState"></div>
+   <label class="btn y" style="display:inline-flex;align-items:center;margin-top:10px" id="finBtn">Vybrať súbor s podcastom<input id="iFinal" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac" class="hidden"></label>
+   <div id="finOut"></div></div>
   <div class="card"><h3>Zmeniť tému</h3><p class="note">Ak ste si vybrali zlú tému, môžete ju zmeniť. Poznámky k pôvodnej téme ostanú uložené pri nej.</p><button class="btn g" id="chg">Zmeniť tému</button> <button class="btn g" id="out">Odhlásiť sa</button></div>`;
   $("#copy").onclick=async()=>{const txt=PARTS.map(([k,l])=>l+"\n"+(data[k]?.v||"")).join("\n\n");try{await navigator.clipboard.writeText(T.t+"\n\n"+txt);$("#copy").textContent="Skopírované"}catch(e){$("#copy").textContent="Nepodarilo sa skopírovať"}};
   $("#chg").onclick=()=>{me.topic=null;ls.set("me",me);start()};
+  finRender();
+  $("#iFinal").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)finPick(f)};
   $("#out").onclick=()=>{openModal(`<h2>Odhlásiť sa?</h2><p>Tvoje odpovede ostanú uložené. Znova sa prihlásiš rovnakým kódom.</p><div style="display:flex;gap:10px"><button class="btn p" id="yes">Odhlásiť</button><button class="btn g" id="no">Zostať</button></div>`);$("#no").onclick=closeModal;$("#yes").onclick=()=>{flush();ls.set("me",null);location.reload()}};
   document.querySelectorAll("[data-k^='p_']").forEach(el=>el.addEventListener("input",()=>{
     const w=PARTS.slice(0,4).reduce((a,[k])=>a+((k===el.dataset.k?el.value:(data[k]?.v||"")).trim().split(/\s+/).filter(Boolean).length),0),m=w/130;
     $("#len").textContent=`Váš text by ste prečítali približne za ${m<1?"menej ako minútu":Math.round(m)+" min"}. ${m>8?"Je to viac ako 8 minút, skráťte ho.":""}`;
     $("#lenBar").style.width=Math.min(100,m/8*100)+"%";$("#lenBar").style.background=m>8?"var(--pink)":"var(--grn)";
   }));
+}
+
+/* ======= FINÁLNY PODCAST ======= */
+function finRender(){
+  const o=data["final"], el=$("#finState"); if(!el) return;
+  if(o&&o.v){el.innerHTML='<div class="info"><b>Odoslané:</b> <span id="finName"></span></div>';$("#finName").textContent=o.v+" · "+whoTxt(o).replace("Uložené","odoslal(a) si").replace("Naposledy upravil spolužiak","odoslal spolužiak");$("#finBtn").firstChild.textContent="Poslať novú verziu"}
+}
+function audioDur(file){return new Promise(res=>{const a=document.createElement("audio");a.preload="metadata";a.onloadedmetadata=()=>res(isFinite(a.duration)?a.duration:0);a.onerror=()=>res(0);a.src=URL.createObjectURL(file);setTimeout(()=>res(0),6000)})}
+const mmss=s=>Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0");
+async function finPick(file){
+  const out=$("#finOut");
+  if(file.size>50*1024*1024){out.innerHTML='<p class="err">Súbor je väčší ako 50 MB. Skúste ho uložiť v menšej kvalite (napríklad MP3 alebo M4A).</p>';return}
+  const d=await audioDur(file);
+  openModal(`<h2>Poslať finálny podcast?</h2><p><b id="fN"></b></p><p>${d?"Dĺžka: "+mmss(d):"Dĺžku sa nepodarilo zistiť."}${d>8.5*60?'<br><span class="err">Podcast je dlhší ako 8 minút. Pani učiteľka ho možno skráti.</span>':""}</p>
+   <p class="note">Odoslaním nahradíte predchádzajúcu verziu vašej dvojice.</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn y" id="fOk">Odoslať</button><button class="btn g" id="fNo">Späť</button></div>`);
+  $("#fN").textContent=file.name; $("#fNo").onclick=closeModal;
+  $("#fOk").onclick=()=>{closeModal();finUpload(file,d)};
+}
+function finUpload(file,d){
+  const out=$("#finOut");
+  if(!API||!navigator.onLine){out.innerHTML='<p class="err">Teraz nemáš internet. Pošli podcast, keď budeš pripojený (napríklad v škole na Wi-Fi).</p>';return}
+  const ext=(file.name.split(".").pop()||"m4a").toLowerCase().replace(/[^a-z0-9]/g,"")||"m4a";
+  const mime=(file.type||({m4a:"audio/mp4",mp3:"audio/mpeg",wav:"audio/wav",aac:"audio/aac",webm:"audio/webm",ogg:"audio/ogg"})[ext]||"audio/mp4").split(";")[0];
+  const id=(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2));
+  const path="final/tema"+me.topic+"/"+id+"."+ext;
+  out.innerHTML='<p class="note" id="fP">Odosielam… 0 %</p><div class="meter"><i id="fBar" style="width:0%"></i></div>';
+  const x=new XMLHttpRequest(); x.open("POST",URLB+"/storage/v1/object/nahravky/"+path);
+  const h=hdr(mime); for(const k in h) x.setRequestHeader(k,h[k]);
+  x.upload.onprogress=e=>{if(e.lengthComputable){const p=Math.round(e.loaded/e.total*100);$("#fP").textContent="Odosielam… "+p+" %";$("#fBar").style.width=p+"%"}};
+  x.onload=async()=>{
+    if(x.status<200||x.status>=300){out.innerHTML='<p class="err">Odoslanie sa nepodarilo. Skontroluj, či je to zvukový súbor, a skús to znova.</p>';return}
+    try{await rpc("pridaj_nahravku",{p_kod:me.code,p_tema:me.topic,p_nazov:"FINÁLNY PODCAST – téma "+me.topic+(d?" ("+mmss(d)+")":""),p_cesta:path})}catch(e){}
+    put("final",file.name+(d?" ("+mmss(d)+")":""),"Finálny podcast");
+    out.innerHTML='<p class="note">Hotovo, podcast je odoslaný pani učiteľke.</p>'; finRender();
+  };
+  x.onerror=()=>{out.innerHTML='<p class="err">Odoslanie sa prerušilo. Skús to znova, keď budeš mať lepší signál.</p>'};
+  x.send(file);
 }
 
 /* ======= NAHRÁVKY ======= */
@@ -553,7 +598,7 @@ async function tLoad(){
       const n=i+1,ans=j.answers.filter(a=>+a.topic===n),who=j.logins.filter(l=>+l.topic===n).map(l=>l.code),rec=j.audio.filter(a=>+a.topic===n);
       const filled=ans.filter(a=>String(a.v).trim()&&!a.k.startsWith("_")).length,last=ans.reduce((m,a)=>Math.max(m,a.t),0);
       return `<div class="tcard"><button data-o="${n}" style="all:unset;cursor:pointer;display:block;width:100%"><h3>${n}. ${esc(T.t)}</h3>
-       <div class="tmeta">${who.length?esc(who.join(", ")):"nikto zatiaľ nie je prihlásený"} · ${filled} odpovedí z ${totalFor(n)} · nahrávky: ${rec.length}${last?" · naposledy "+new Date(last).toLocaleTimeString("sk",{hour:"2-digit",minute:"2-digit"}):""}</div>
+       <div class="tmeta">${who.length?esc(who.join(", ")):"nikto zatiaľ nie je prihlásený"} · ${filled} odpovedí z ${totalFor(n)} · nahrávky: ${rec.length}${rec.some(r=>String(r.path).startsWith("final/"))?" · <b>finálny podcast ✔</b>":""}${last?" · naposledy "+new Date(last).toLocaleTimeString("sk",{hour:"2-digit",minute:"2-digit"}):""}</div>
        <div class="meter"><i style="width:${Math.min(100,filled/totalFor(n)*100)}%"></i></div></button>
        ${open.has(n)?`<div style="margin-top:10px">${ans.filter(a=>!a.k.startsWith("_")).sort((a,b)=>a.k.localeCompare(b.k)).map(a=>`<div class="ans"><b>${esc(a.q||a.k)} · ${esc(a.by)}</b>${a.k.startsWith("fimg_")&&/^[A-Za-z0-9+/=]+$/.test(a.v)?`<img src="data:image/jpeg;base64,${a.v}" alt="" style="width:140px;border-radius:10px">`:esc(a.v)}</div>`).join("")||'<p class="note">Zatiaľ bez odpovedí.</p>'}
        ${rec.map(r=>`<div class="ans"><b>Nahrávka · ${esc(r.code)}</b>${`<a href="${esc(URLB+"/storage/v1/object/public/nahravky/"+r.path)}" target="_blank" rel="noopener">${esc(r.name)}</a>`}</div>`).join("")}</div>`:""}</div>`}).join("")}</div>
