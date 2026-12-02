@@ -463,7 +463,7 @@ function shrink(file,max,qual){return new Promise((res,rej)=>{const img=new Imag
 /* ======= SPÄTNÁ VÄZBA ======= */
 const SV_SMILE=[["m1","Mendelovo múzeum"],["m2","Labyrint pod Zelným trhom"],["m3","Workshop o GMO"],["m4","Práca s aplikáciou"]];
 const SV_TEMP=[["t1","Ako nám išla spolupráca vo dvojici?","nešla nám","výborne"],["t2","Koľko nového som sa dnes naučil(a)?","takmer nič","veľmi veľa"],["t3","Ako veľmi som sa dnes zapájal(a)?","vôbec","naplno"]];
-const SV_TEXT=[["o1","Čo ma dnes najviac zaujalo?"],["o2","Čo by som na exkurzii alebo v aplikácii zmenil(a)?"],["o3","Odkaz pre pani učiteľku"]];
+const SV_TEXT=[["o1","Čo ma dnes najviac zaujalo?"],["o2","Čo by som na exkurzii alebo v aplikácii zmenil(a)?"],["o3","Odkaz pre Mary a Moniku"]];
 const FACES=[["4","výborne","var(--grn)","M8 14.5c1.2 2 6.8 2 8 0"],["3","dobre","var(--yel)","M8.5 15c1.3 1 5.7 1 7 0"],["2","ujde to","var(--ora)","M8.5 15h7"],["1","nebavilo ma to","var(--pink)","M8.5 16c1.3-1.4 5.7-1.4 7 0"]];
 const face=(c,m)=>`<svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="${c}"/><circle cx="8.5" cy="9.5" r="1.4" fill="#14213a"/><circle cx="15.5" cy="9.5" r="1.4" fill="#14213a"/><path d="${m}" stroke="#14213a" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
 const svk=id=>"sv_"+me.code+"_"+id;
