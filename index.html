@@ -298,7 +298,7 @@ function start(){
 
 const STEPS=[
  ["Vyberte si tému","Obaja z dvojice si zvoľte rovnaké číslo témy. Budete mať spoločné poznámky a uvidíte, čo napísal ten druhý."],
- ["Úlohy","Na každom mieste (Mendelovo múzeum, cesta mestom, Labyrint) odpovedajte vlastnými slovami. Úlohy so žltým označením „pre vašu tému“ sú pre vás najdôležitejšie."],
+ ["Úlohy","Uvidíte len úlohy k vašej téme. Odpovedajte na ne vlastnými slovami priamo na mieste, kde ste."],
  ["Exponáty","Stojíte v Mendelovom múzeu pri zaujímavom predmete? Ťuknite naň v zozname a dozviete sa o ňom viac. Zapíšte si k nemu poznámku."],
  ["Podcast","Tu nájdete pomocné otázky k vašej téme a pripravíte si scenár. Aplikácia vám ukáže, či sa zmestíte do 8 minút."],
  ["Nahrávky","Nahrajte rozhovor so sprievodcom, zvuky podzemia alebo vlastný komentár. Jedna nahrávka má najviac 3 minúty."],
@@ -356,13 +356,14 @@ function bindFields(){
 
 /* ======= ÚLOHY ======= */
 function rUlohy(){
-  const P=[["m","Mendelovo múzeum"],["c","Cestou"],["l","Labyrint"]];
-  const list=STATIONS.filter(s=>s.p===place||(place==="l"&&s.p==="l"));
-  $("#main").innerHTML=`<div class="place">${P.map(([k,l])=>`<button data-p="${k}" class="${place===k?"on":""}">${l}</button>`).join("")}</div>
-  ${list.map(s=>`<div class="card station" style="--c:${s.c}"><div class="num">${esc(s.n)}</div><h2>${esc(s.t)}${s.tp.includes(me.topic)?'<span class="mine">pre vašu tému</span>':""}</h2>
-   <details class="info"${s.tp.includes(me.topic)?" open":""}><summary>Čo potrebuješ vedieť</summary><p>${esc(s.i)}</p></details>
-   ${s.q.map((q,i)=>field(s.id+"_"+i,q)).join("")}</div>`).join("")}
-  <p class="note">Úlohy s označením „pre vašu tému“ sú pre vás najdôležitejšie. Ostatné pomôžu celej triede pri spájaní podcastu.</p>`;
+  const mine=STATIONS.filter(s=>s.tp.includes(me.topic));
+  const P=[["m","Mendelovo múzeum"],["c","Cestou"],["l","Labyrint"]].filter(([k])=>mine.some(s=>s.p===k));
+  if(!P.some(([k])=>k===place)) place=P[0][0];
+  const list=mine.filter(s=>s.p===place);
+  $("#main").innerHTML=`${P.length>1?`<div class="place">${P.map(([k,l])=>`<button data-p="${k}" class="${place===k?"on":""}">${l}</button>`).join("")}</div>`:""}
+  ${list.map(s=>`<div class="card station" style="--c:${s.c}"><div class="num">${esc(s.n)}</div><h2>${esc(s.t)}</h2>
+   <details class="info" open><summary>Čo potrebuješ vedieť</summary><p>${esc(s.i)}</p></details>
+   ${s.q.map((q,i)=>field(s.id+"_"+i,q)).join("")}</div>`).join("")}`;
   document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{place=b.dataset.p;ls.set("place",place);render()});
 }
 
@@ -509,13 +510,13 @@ async function startTeacher(){
 async function tLoad(){
   try{
     const j=await rpc("prehlad",{p_kod:ls.get("teacher","")}); setSync("ok","aktualizované "+new Date().toLocaleTimeString("sk",{hour:"2-digit",minute:"2-digit"}));
-    const total=STATIONS.reduce((a,s)=>a+s.q.length,0)+PARTS.length;
+    const totalFor=n=>STATIONS.filter(s=>s.tp.includes(n)).reduce((a,s)=>a+s.q.length,0)+PARTS.length;
     $("#main").innerHTML=`<p class="note">Obnovuje sa každých 20 sekúnd. Ťuknite na tému pre podrobnosti. Všetko nájdete aj v Supabase v časti Table Editor.</p><div class="tlist">${TOPICS.map((T,i)=>{
       const n=i+1,ans=j.answers.filter(a=>+a.topic===n),who=j.logins.filter(l=>+l.topic===n).map(l=>l.code),rec=j.audio.filter(a=>+a.topic===n);
       const filled=ans.filter(a=>String(a.v).trim()&&!a.k.startsWith("_")).length,last=ans.reduce((m,a)=>Math.max(m,a.t),0);
       return `<div class="tcard"><button data-o="${n}" style="all:unset;cursor:pointer;display:block;width:100%"><h3>${n}. ${esc(T.t)}</h3>
-       <div class="tmeta">${who.length?esc(who.join(", ")):"nikto zatiaľ nie je prihlásený"} · ${filled} odpovedí z ${total} · nahrávky: ${rec.length}${last?" · naposledy "+new Date(last).toLocaleTimeString("sk",{hour:"2-digit",minute:"2-digit"}):""}</div>
-       <div class="meter"><i style="width:${Math.min(100,filled/total*100)}%"></i></div></button>
+       <div class="tmeta">${who.length?esc(who.join(", ")):"nikto zatiaľ nie je prihlásený"} · ${filled} odpovedí z ${totalFor(n)} · nahrávky: ${rec.length}${last?" · naposledy "+new Date(last).toLocaleTimeString("sk",{hour:"2-digit",minute:"2-digit"}):""}</div>
+       <div class="meter"><i style="width:${Math.min(100,filled/totalFor(n)*100)}%"></i></div></button>
        ${open.has(n)?`<div style="margin-top:10px">${ans.filter(a=>!a.k.startsWith("_")).sort((a,b)=>a.k.localeCompare(b.k)).map(a=>`<div class="ans"><b>${esc(a.q||a.k)} · ${esc(a.by)}</b>${esc(a.v)}</div>`).join("")||'<p class="note">Zatiaľ bez odpovedí.</p>'}
        ${rec.map(r=>`<div class="ans"><b>Nahrávka · ${esc(r.code)}</b>${`<a href="${esc(URLB+"/storage/v1/object/public/nahravky/"+r.path)}" target="_blank" rel="noopener">${esc(r.name)}</a>`}</div>`).join("")}</div>`:""}</div>`}).join("")}</div>
       <button class="btn g" id="tOut" style="margin-top:16px">Odhlásiť sa</button>`;
