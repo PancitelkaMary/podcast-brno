@@ -64,6 +64,11 @@ nav.tabs button.on svg{color:var(--yel)}
 .login{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--blue)}
 .login .box{background:#fff;border-radius:24px;padding:28px 22px;max-width:420px;width:100%}
 .login h1{font-size:34px;color:var(--blue)}
+.logoL{display:block;width:180px;max-width:70%;margin:0 0 14px}
+.logoH{height:30px;width:auto;flex:none}
+.hbtn{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid #fff;background:transparent;color:#fff;font:800 20px/1 "Baloo 2",Nunito,sans-serif}
+.back{border:0;background:none;color:var(--blue);font-weight:800;padding:8px 0;margin-bottom:8px;min-height:44px}
+@media(max-width:420px){header.top h1{font-size:19px}.sync #sTxt{display:none}}
 .login input{text-transform:uppercase;font-size:22px;letter-spacing:.08em;text-align:center;margin:18px 0 12px;font-weight:800}
 .err{color:#c4183d;font-weight:700;min-height:24px}
 .ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
@@ -99,6 +104,7 @@ nav.tabs button.on svg{color:var(--yel)}
 
 <section id="vLogin" class="login">
   <div class="box">
+    <img src="logo-felix.png" alt="Súkromná ZŠ Felix" class="logoL">
     <h1>Mendel &amp; Labyrint</h1>
     <form id="fLogin">
       <label for="iCode" class="q" style="margin-top:18px">Zadaj kód</label>
@@ -111,7 +117,9 @@ nav.tabs button.on svg{color:var(--yel)}
 
 <div id="vApp" class="hidden">
   <header class="top"><div class="row">
+    <img src="logo-felix-biele.png" alt="Felix" class="logoH">
     <h1 id="hTitle">Mendel &amp; Labyrint</h1>
+    <button id="hHelp" class="hbtn hidden" aria-label="Pokyny">?</button>
     <span class="sync" id="sync"><span class="dot" id="sDot"></span><span id="sTxt">uložené</span></span>
     <span class="pill" id="hTopic"></span>
   </div></header>
@@ -285,7 +293,7 @@ $("#fLogin").addEventListener("submit",async e=>{
 function start(){
   $("#vLogin").classList.add("hidden"); $("#vApp").classList.remove("hidden");
   if(!me.topic){renderPickTopic();return}
-  loadData(); $("#hTopic").textContent="Téma "+me.topic; renderTabs(); render(); flush(); pull();
+  loadData(); $("#hTopic").textContent="Téma "+me.topic; $("#hHelp").classList.remove("hidden"); renderTabs(); render(); flush(); pull();
 }
 
 const STEPS=[
@@ -298,15 +306,18 @@ const STEPS=[
  ["Pani učiteľka to vidí","Vaše odpovede a nahrávky vidí pani učiteľka priebežne. Po exkurzii sa k nim vrátite s rovnakým kódom."]];
 function renderIntro(){
   $("#vLogin").classList.add("hidden"); $("#vApp").classList.remove("hidden"); $("#tabs").innerHTML=""; $("#hTopic").textContent=me.code; refreshSync();
+  $("#hHelp").classList.add("hidden"); scrollTo(0,0);
   $("#main").innerHTML=`<div class="hero"><h2>Ako na to</h2><p>Dnes z exkurzie vytvoríte podcast. Aplikácia vám s ním pomôže.</p></div>
   <ol class="steps">${STEPS.map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join("")}</ol>
-  <button class="btn y" id="goOn" style="width:100%;margin-top:8px">Rozumiem, poďme na to</button>`;
+  <button class="btn y" id="goOn" style="width:100%;margin-top:8px">${me.topic?"Späť do aplikácie":"Rozumiem, poďme na to"}</button>`;
   $("#goOn").onclick=()=>{scrollTo(0,0);start()};
 }
 function renderPickTopic(){
   $("#tabs").innerHTML=""; $("#hTopic").textContent=me.code; refreshSync();
-  $("#main").innerHTML=`<div class="hero"><h2>Vyberte si tému</h2><p>Obaja z dvojice zvoľte rovnaké číslo témy. Tak budete mať spoločné poznámky a uvidíte, čo napísal ten druhý.</p></div>
+  $("#hHelp").classList.add("hidden");
+  $("#main").innerHTML=`<button class="back" id="toIntro">← Späť na pokyny</button><div class="hero"><h2>Vyberte si tému</h2><p>Obaja z dvojice zvoľte rovnaké číslo témy. Tak budete mať spoločné poznámky a uvidíte, čo napísal ten druhý.</p></div>
   <div class="topics">${TOPICS.map((x,i)=>`<button data-t="${i+1}"><b>${i+1}</b>${esc(x.t)}</button>`).join("")}</div>`;
+  $("#toIntro").onclick=renderIntro;
   document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
     const n=+b.dataset.t;
     openModal(`<h2>Téma ${n}</h2><p><b>${esc(TOPICS[n-1].t)}</b></p><p class="lead">${esc(TOPICS[n-1].d)}</p><p>Je to vaša téma?</p>
@@ -513,6 +524,7 @@ async function tLoad(){
   }catch(e){setSync("err","nepodarilo sa načítať")}
 }
 
+$("#hHelp").onclick=renderIntro;
 /* ======= ŠTART ======= */
 if(ls.get("teacher","")) startTeacher(); else if(me) start();
 if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
