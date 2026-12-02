@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1D4F91">
-<title>Podcast z Brna</title>
+<title>Mendel &amp; Labyrint</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script src="config.js"></script>
@@ -87,6 +87,11 @@ nav.tabs button.on svg{color:var(--yel)}
 .ans{border-top:1px solid var(--line);padding:8px 0;font-size:15px}
 .ans b{display:block;font-size:13px;color:var(--mute)}
 .note{font-size:14px;color:var(--mute)}
+.steps{list-style:none;counter-reset:s;padding:0;margin:16px 0 0}
+.steps li{counter-increment:s;background:var(--card);border-radius:var(--r);padding:14px 16px 14px 64px;margin-bottom:10px;position:relative;box-shadow:0 2px 0 var(--line)}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:14px;width:36px;height:36px;border-radius:50%;background:var(--yel);color:#1b1b1b;font:800 20px/36px "Baloo 2",Nunito,sans-serif;text-align:center}
+.steps b{display:block;font-family:"Baloo 2",Nunito,sans-serif;font-size:20px;color:var(--blue);line-height:1.2}
+.steps span{display:block;margin-top:2px}
 .photo img{max-width:100%;border-radius:14px;margin-top:10px}
 </style>
 </head>
@@ -94,10 +99,10 @@ nav.tabs button.on svg{color:var(--yel)}
 
 <section id="vLogin" class="login">
   <div class="box">
-    <h1>Podcast z Brna</h1>
-    <p class="lead">Mendelovo múzeum a Labyrint pod Zelným trhom. Prihlás sa kódom, ktorý si dostal od pani učiteľky.</p>
+    <h1>Mendel &amp; Labyrint</h1>
     <form id="fLogin">
-      <input id="iCode" type="text" autocomplete="off" autocapitalize="characters" placeholder="BRNO-XXXX" aria-label="Prihlasovací kód">
+      <label for="iCode" class="q" style="margin-top:18px">Zadaj kód</label>
+      <input id="iCode" type="text" autocomplete="off" autocapitalize="characters" placeholder="BRNO-XXXX">
       <div class="err" id="loginErr"></div>
       <button class="btn y" style="width:100%">Prihlásiť sa</button>
     </form>
@@ -106,7 +111,7 @@ nav.tabs button.on svg{color:var(--yel)}
 
 <div id="vApp" class="hidden">
   <header class="top"><div class="row">
-    <h1 id="hTitle">Podcast z Brna</h1>
+    <h1 id="hTitle">Mendel &amp; Labyrint</h1>
     <span class="sync" id="sync"><span class="dot" id="sDot"></span><span id="sTxt">uložené</span></span>
     <span class="pill" id="hTopic"></span>
   </div></header>
@@ -274,7 +279,7 @@ $("#fLogin").addEventListener("submit",async e=>{
   let j; try{j=await rpc("prihlas",{p_kod:code})}catch(e){err("Nepodarilo sa spojiť s databázou. Skús to znova.");return}
   if(!j||!j.ok){err("Tento kód nepoznám. Skontroluj ho, prosím.");return}
   if(j.rola==="ucitel"){ls.set("teacher",code);startTeacher();return}
-  me={code,topic:j.tema||null}; ls.set("me",me); start();
+  me={code,topic:j.tema||null}; ls.set("me",me); renderIntro();
 });
 
 function start(){
@@ -283,6 +288,21 @@ function start(){
   loadData(); $("#hTopic").textContent="Téma "+me.topic; renderTabs(); render(); flush(); pull();
 }
 
+const STEPS=[
+ ["Vyberte si tému","Obaja z dvojice si zvoľte rovnaké číslo témy. Budete mať spoločné poznámky a uvidíte, čo napísal ten druhý."],
+ ["Úlohy","Na každom mieste (Mendelovo múzeum, cesta mestom, Labyrint) odpovedajte vlastnými slovami. Úlohy so žltým označením „pre vašu tému“ sú pre vás najdôležitejšie."],
+ ["Exponáty","Stojíte v Mendelovom múzeu pri zaujímavom predmete? Ťuknite naň v zozname a dozviete sa o ňom viac. Zapíšte si k nemu poznámku."],
+ ["Podcast","Tu nájdete pomocné otázky k vašej téme a pripravíte si scenár. Aplikácia vám ukáže, či sa zmestíte do 8 minút."],
+ ["Nahrávky","Nahrajte rozhovor so sprievodcom, zvuky podzemia alebo vlastný komentár. Jedna nahrávka má najviac 3 minúty."],
+ ["Bez signálu nevadí","V podzemí sa všetko uloží v mobile a odošle sa samo, keď budete mať internet. Kým sa to neodošle, neodhlasujte sa."],
+ ["Pani učiteľka to vidí","Vaše odpovede a nahrávky vidí pani učiteľka priebežne. Po exkurzii sa k nim vrátite s rovnakým kódom."]];
+function renderIntro(){
+  $("#vLogin").classList.add("hidden"); $("#vApp").classList.remove("hidden"); $("#tabs").innerHTML=""; $("#hTopic").textContent=me.code; refreshSync();
+  $("#main").innerHTML=`<div class="hero"><h2>Ako na to</h2><p>Dnes z exkurzie vytvoríte podcast. Aplikácia vám s ním pomôže.</p></div>
+  <ol class="steps">${STEPS.map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join("")}</ol>
+  <button class="btn y" id="goOn" style="width:100%;margin-top:8px">Rozumiem, poďme na to</button>`;
+  $("#goOn").onclick=()=>{scrollTo(0,0);start()};
+}
 function renderPickTopic(){
   $("#tabs").innerHTML=""; $("#hTopic").textContent=me.code; refreshSync();
   $("#main").innerHTML=`<div class="hero"><h2>Vyberte si tému</h2><p>Obaja z dvojice zvoľte rovnaké číslo témy. Tak budete mať spoločné poznámky a uvidíte, čo napísal ten druhý.</p></div>
