@@ -370,10 +370,12 @@ function rUlohy(){
 /* ======= EXPONÁTY A FOTKY ======= */
 function rExpo(){
   const q=ls.get("fotoq",[]).filter(f=>f.topic===me.topic);
+  const left=fotoLeft();
   const done=Object.entries(data).filter(([k,o])=>k.startsWith("foto_")&&o.v).sort((x,y)=>y[1].t-x[1].t);
   $("#main").innerHTML=`<div class="hero"><h2>Čo to je?</h2><p>Odfoť čokoľvek, čo ťa v Brne zaujme: v múzeu, v labyrinte aj v meste. Dostaneš o tom krátke informácie.</p></div>
   <div class="card" style="margin-top:16px">
-   <label class="btn y" style="display:inline-flex;align-items:center">Odfotiť<input id="iPhoto" type="file" accept="image/*" capture="environment" class="hidden"></label>
+   ${left>0?`<label class="btn y" style="display:inline-flex;align-items:center">Odfotiť<input id="iPhoto" type="file" accept="image/*" capture="environment" class="hidden"></label>`:`<p class="err">Minul si všetkých 10 fotiek.</p>`}
+   <p class="note">Zostáva ti ${left} z 10 fotiek. Foť len veci a miesta, nie ľudí.</p>
    <div id="aiOut" class="photo"></div>
    ${q.length?`<p class="note">Čaká na internet: ${q.length} ${q.length===1?"fotka":q.length<5?"fotky":"fotiek"}. Informácie sa doplnia samy.</p>`:""}</div>
   ${done.length?`<div class="card"><h3>Naše fotky</h3>${done.map(([k,o])=>{const th=ls.get("th_"+k,"");return `<div class="ans">${th?`<img src="data:image/jpeg;base64,${th}" alt="" style="width:96px;border-radius:10px;float:right;margin:0 0 6px 10px">`:""}<span class="ftxt" data-fk="${k}"></span><div style="clear:both"></div></div>`}).join("")}<p class="note">Informácie od umelej inteligencie môžu obsahovať chyby. Overte si ich na popiske alebo u sprievodcu.</p></div>`:""}
@@ -385,9 +387,11 @@ function rExpo(){
     openModal(`<h2 style="color:var(--blue)">${esc(x.t)}</h2><p>${esc(x.i)}</p><div class="info"><b>Všimni si:</b> ${esc(x.s)}</div>${field(k,"Moja poznámka k exponátu")}<button class="btn" id="cls" style="margin-top:12px">Zavrieť</button>`);
     updateFields();bindFields();$("#cls").onclick=closeModal;
   });
-  $("#iPhoto").onchange=e=>{const f=e.target.files[0];if(f)takePhoto(f)};
+  if($("#iPhoto")) $("#iPhoto").onchange=e=>{const f=e.target.files[0];if(f)takePhoto(f)};
 }
+function fotoLeft(){const srv=ls.get("zostava_"+me.code,10),wait=ls.get("fotoq",[]).filter(f=>f.code===me.code).length;return Math.max(0,srv-wait)}
 async function takePhoto(file){
+  if(fotoLeft()<=0){render();return}
   const out=$("#aiOut");
   if(!API){out.innerHTML='<p class="err">Aplikácia ešte nie je prepojená s databázou.</p>';return}
   out.innerHTML='<p class="note">Spracúvam fotku…</p>';
@@ -405,7 +409,9 @@ async function processPhotos(){
   try{
     for(const f of ls.get("fotoq",[])){
       let j; try{const r=await fetch(URLB+"/functions/v1/rozpoznaj",{method:"POST",headers:hdr("application/json"),body:JSON.stringify({code:f.code,img:f.b64,tema:TOPICS[f.topic-1].t})});j=await r.json()}catch(e){break}
+      if(j&&j.limit){ls.set("zostava_"+f.code,0);ls.set("fotoq",ls.get("fotoq",[]).filter(x=>x.id!==f.id));continue}
       if(j&&j.ok){
+        if(typeof j.zostava==="number") ls.set("zostava_"+f.code,j.zostava);
         const o={v:j.text,t:Date.now(),by:f.code};
         if(f.topic===me.topic){data[f.id]=o;saveLocal()}
         outbox.push({k:f.id,v:j.text,t:o.t,q:"Odfotené v Brne (informácie od AI)",tp:f.topic}); ls.set("outbox",outbox);

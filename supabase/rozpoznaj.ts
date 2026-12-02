@@ -1,6 +1,6 @@
 // Mendel & Labyrint – rozpoznávanie odfotených vecí v Brne (Supabase Edge Function "rozpoznaj")
 // Potrebuje tajný kľúč ANTHROPIC_KEY (Edge Functions → Secrets).
-// Pri nasadení vypnite "Verify JWT" – funkcia si sama overí kód žiaka.
+// Pri nasadení vypnite "Verify JWT" – funkcia si sama overí kód žiaka a limit 10 fotiek.
 
 const MODEL = "claude-haiku-5-5";
 const CORS = {
@@ -18,15 +18,19 @@ Deno.serve(async (req) => {
     const key = Deno.env.get("ANTHROPIC_KEY");
     if (!key) return json({ ok: false, error: "Rozpoznávanie fotiek nie je zapnuté" });
 
-    // overenie kódu žiaka cez databázovú funkciu prihlas
-    const apikey = req.headers.get("apikey") ?? "";
-    const chk = await fetch(Deno.env.get("SUPABASE_URL") + "/rest/v1/rpc/prihlas", {
-      method: "POST",
-      headers: { apikey, "Content-Type": "application/json" },
-      body: JSON.stringify({ p_kod: code }),
-    }).then((r) => r.json()).catch(() => null);
-    if (!chk || !chk.ok || chk.rola !== "ziak") return json({ ok: false, error: "Neznámy kód" }, 403);
     if (typeof img !== "string" || img.length > 3_000_000) return json({ ok: false, error: "Fotka je príliš veľká" }, 400);
+
+    // limit 10 fotiek na žiaka – overí aj platnosť kódu (funkcie môže volať len server)
+    const url = Deno.env.get("SUPABASE_URL")!;
+    let sk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    if (!sk) { try { const o = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}"); sk = String(Object.values(o)[0] ?? ""); } catch (_e) { /* */ } }
+    const H: Record<string, string> = { apikey: sk, "Content-Type": "application/json" };
+    if (sk.startsWith("eyJ")) H.Authorization = "Bearer " + sk;
+    const rpc = (fn: string) =>
+      fetch(`${url}/rest/v1/rpc/${fn}`, { method: "POST", headers: H, body: JSON.stringify({ p_kod: code }) }).then((r) => r.json());
+    const zostava = await rpc("pouzi_fotku").catch(() => null);
+    if (typeof zostava !== "number") return json({ ok: false, error: "Chyba servera" }, 500);
+    if (zostava < 0) return json({ ok: false, limit: true, error: "Minul si všetkých 10 fotiek" });
 
     const prompt =
       "Si priateľský sprievodca po Brne pre žiakov 9. ročníka zo Slovenska. Sú na exkurzii: Mendelovo múzeum v opátstve na Starom Brne, " +
@@ -48,8 +52,8 @@ Deno.serve(async (req) => {
       }),
     });
     const j = await r.json();
-    if (!j.content) return json({ ok: false, error: "AI neodpovedala" }, 502);
-    return json({ ok: true, text: j.content.map((c: { text?: string }) => c.text ?? "").join("").trim() });
+    if (!j.content) { await rpc("vrat_fotku").catch(() => null); return json({ ok: false, error: "AI neodpovedala" }, 502); }
+    return json({ ok: true, zostava, text: j.content.map((c: { text?: string }) => c.text ?? "").join("").trim() });
   } catch (_e) {
     return json({ ok: false, error: "Chyba servera" }, 500);
   }
