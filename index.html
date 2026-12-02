@@ -113,6 +113,8 @@ nav.tabs button{flex:1 1 0;min-width:0;font-size:12px;line-height:1.15;padding-i
 .thl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px;gap:8px}.thv{font-weight:800;color:var(--blue)}
 .svs{padding:10px 0;border-top:1px solid var(--line)}.svrow{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}.svrow span{display:inline-flex;align-items:center;gap:4px;font-weight:800}
 .thermo-m i{background:linear-gradient(90deg,var(--sky),var(--yel),var(--pink))}
+.brno summary{cursor:pointer}.brno h4{font-family:"Baloo 2",Nunito,sans-serif;color:var(--blue);font-size:20px;margin:18px 0 6px}
+.bitem{border-top:1px solid var(--line);padding:10px 0}.bitem summary{font-weight:800}.bitem p{margin:8px 0 0}
 .steps{list-style:none;counter-reset:s;padding:0;margin:16px 0 0}
 .steps li{counter-increment:s;background:var(--card);border-radius:var(--r);padding:14px 16px 14px 64px;margin-bottom:10px;position:relative;box-shadow:0 2px 0 var(--line)}
 .steps li::before{content:counter(s);position:absolute;left:14px;top:14px;width:36px;height:36px;border-radius:50%;background:var(--yel);color:#1b1b1b;font:800 20px/36px "Baloo 2",Nunito,sans-serif;text-align:center}
@@ -661,13 +663,40 @@ async function startTeacher(){
   $("#vLogin").classList.add("hidden");$("#vApp").classList.remove("hidden");$("#tabs").innerHTML="";document.body.style.paddingBottom="20px";
   $("#hTitle").textContent="Prehľad triedy";$("#hTopic").textContent="učiteľka";
   if(!API){$("#main").innerHTML='<div class="card"><h2>Chýba prepojenie</h2><p>Doplňte do súboru config.js adresu a kľúč zo Supabase. Postup je v návode.</p></div>';setSync("off","bez databázy");return}
+  $("#main").innerHTML=brnoHTML()+'<div id="tdata"><p class="note">Načítavam prehľad…</p></div>';
   await tLoad(); clearInterval(tInterval); tInterval=setInterval(tLoad,20000);
+}
+const BRNO=[
+ ["Základné fakty",[
+  ["Brno v skratke","Druhé najväčšie mesto Česka a centrum Moravy, žije tu približne 400 000 ľudí. Leží na sútoku riek Svratka a Svitava. Je mestom univerzít (Masarykova univerzita, Vysoké učení technické, Mendelova univerzita) a veľtrhov."],
+  ["Ako sa stalo metropolou Moravy","Počas tridsaťročnej vojny v roku 1645 mesto vyše troch mesiacov odolávalo švédskemu obliehaniu. Úspešná obrana prispela k tomu, že Brno sa natrvalo stalo hlavným mestom Moravy namiesto dobytého Olomouca. Na obranu mesta sa každoročne v auguste spomína počas Dňa Brna."],
+  ["Moravský Manchester","V 19. storočí bolo Brno centrom textilného priemyslu, preto ho prezývali moravský Manchester. Súkenky a továrne pritiahli robotníkov a mesto rýchlo rástlo."],
+  ["Slávni Brňania a ľudia spojení s Brnom","Gregor Johann Mendel (zakladateľ genetiky, opát na Starom Brne), skladateľ Leoš Janáček, matematik a logik Kurt Gödel sa tu narodil. Pre deti môže byť zaujímavé aj to, že v Brne je známy motocyklový a automobilový Masarykov okruh."]]],
+ ["Legendy, ktoré môžete rozprávať",[
+  ["Brnenský drak (v skutočnosti krokodíl)","V priechode Starej radnice visí vypchatý krokodíl, ktorého Brňania volajú drak. Podľa povesti žil pri rieke Svratke a požieral dobytok aj ľudí. Odvážlivec mu nastražil volskú kožu naplnenú nehaseným vápnom. Drak ju zjedol, zapil vodou zo Svratky, vápno v ňom začalo vrieť a drak praskol. Historicky je pravdepodobnejšie, že krokodíla mestu daroval arcivojvoda Matej okolo roku 1608, iné verzie hovoria o križiakoch alebo tureckom sultánovi. Otázka pre deti: Prečo si ľudia mysleli, že je to drak?"],
+  ["Brnenské koleso","Vedľa draka visí drevené koleso. Kolár Jiří Birek z Lednice sa stavil, že za jediný deň zoťa strom, vyrobí z neho koleso a dokotúľa ho do Brna, vzdialeného asi 50 km. Stávku vyhral, ľudia si však začali šuškať, že mu pomáhal čert. Zákazníci od neho odišli a kolár vraj skončil v chudobe. Otázka pre deti: Čo hovorí povesť o tom, ako ľudia kedysi vnímali výnimočný výkon?"],
+  ["Krivá fiála na Starej radnici","Gotický portál radnice vytvoril okolo roku 1510 kamenár Anton Pilgram. Prostredná vežička (fiála) je zámerne krivá. Podľa povesti mu radní nechceli zaplatiť dohodnutú sumu, tak im ju vymodeloval nakrivo a povedal: Vaše slová boli krivé ako táto vežička. Optický klam pôsobí, akoby vežička padala na okoloidúcich."],
+  ["Zvony na Petrove zvonia poludnie o 11.00","Švédsky generál Torstenson sa vraj zaprisahal, že ak mesto nedobyje do poludnia, odtiahne. Brňania sa to dozvedeli a dali na Petrove zvoniť poludnie už o jedenástej. Švédi ustúpili. Na pamiatku zvonia zvony katedrály poludnie o 11.00 dodnes a o 11.00 vypadne aj sklenená guľôčka z orloja na Námestí slobody."],
+  ["Zamurovaný radný","Na zadnej časti Starej radnice je kamenná hlava. Podľa povesti patrí radnému, ktorý v roku 1424 chcel tajne vpustiť do mesta husitské vojsko. Zradu odhalili a radného za trest zamurovali."]]],
+ ["Pamiatky, ktoré cestou uvidíte",[
+  ["Stará radnica","Najstaršia svetská stavba Brna z 13. storočia, radnica slúžila až do roku 1935. Je tu drak, koleso, Pilgramov portál aj vyhliadková veža vysoká 63 m."],
+  ["Zelný trh a fontána Parnas","Jedno z najstarších námestí, trh sa tu koná od stredoveku dodnes. Barokovú fontánu Parnas tvorí umelá jaskyňa so sochami, ktoré symbolizujú staroveké ríše. Pod námestím je Labyrint, kam idete."],
+  ["Kapucínska hrobka","Pod kapucínskym kostolom pri Zelnom trhu ležia mumifikované telá mníchov a významných osobností vrátane veliteľa pandúrov baróna Trencka. Mumifikácia vznikla prirodzene vďaka prúdeniu vzduchu."],
+  ["Katedrála sv. Petra a Pavla (Petrov)","Dominanta mesta na kopci Petrov, jej dve štíhle veže vidieť z veľkej časti Brna. Je zobrazená aj na českej desaťkorunovej minci."],
+  ["Hrad Špilberk","Hrad z 13. storočia nad mestom. Neskôr bol pevnosťou a obávaným väzením (žalárom národov), kde väznili aj politických odporcov habsburskej monarchie. Dnes je tu Muzeum města Brna."],
+  ["Námestie slobody a orloj","Hlavné námestie mesta. Čierny orloj z leštenej žuly v tvare náboja (2010) pripomína obranu pred Švédmi. Každý deň o 11.00 z neho vypadne sklenená guľôčka a kto ju chytí, môže si ju nechať."],
+  ["Vila Tugendhat","Funkcionalistická vila architekta Ludwiga Miesa van der Rohe z roku 1930, zapísaná do zoznamu UNESCO. Na exkurzii ju neuvidíte, ale je to najznámejšia moderná stavba Brna."]]]
+];
+function brnoHTML(){
+  return `<details class="card brno"><summary><h3 style="display:inline">O Brne – na rozprávanie</h3><span class="note"> · ťuknite pre otvorenie</span></summary>
+  ${BRNO.map(([h,items])=>`<h4>${h}</h4>${items.map(([t,d])=>`<details class="bitem"><summary>${t}</summary><p>${d}</p></details>`).join("")}`).join("")}
+  <p class="note">Pri legendách deťom pripomeňte, že ide o povesti. Historické údaje sú overené z turistických a univerzitných zdrojov.</p></details>`;
 }
 async function tLoad(){
   try{
     const j=await rpc("prehlad",{p_kod:ls.get("teacher","")}); setSync("ok","aktualizované "+new Date().toLocaleTimeString("sk",{hour:"2-digit",minute:"2-digit"}));
     const totalFor=n=>STATIONS.filter(s=>s.tp.includes(n)).reduce((a,s)=>a+s.q.length,0)+PARTS.length;
-    $("#main").innerHTML=`<p class="note">Obnovuje sa každých 20 sekúnd. Ťuknite na tému pre podrobnosti. Všetko nájdete aj v Supabase v časti Table Editor.</p>${svSummary(j.answers)}<div class="tlist">${TOPICS.map((T,i)=>{
+    $("#tdata").innerHTML=`<p class="note">Obnovuje sa každých 20 sekúnd. Ťuknite na tému pre podrobnosti. Všetko nájdete aj v Supabase v časti Table Editor.</p>${svSummary(j.answers)}<div class="tlist">${TOPICS.map((T,i)=>{
       const n=i+1,ans=j.answers.filter(a=>+a.topic===n),who=j.logins.filter(l=>+l.topic===n).map(l=>l.code),rec=j.audio.filter(a=>+a.topic===n);
       const filled=ans.filter(a=>String(a.v).trim()&&!a.k.startsWith("_")&&!a.k.startsWith("sv_")).length,last=ans.reduce((m,a)=>Math.max(m,a.t),0);
       return `<div class="tcard"><button data-o="${n}" style="all:unset;cursor:pointer;display:block;width:100%"><h3>${n}. ${esc(T.t)}</h3>
