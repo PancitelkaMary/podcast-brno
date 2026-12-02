@@ -556,7 +556,14 @@ async function listRec(){
     const t=document.createElement("b");t.textContent=r.name;d.append(t);
     const s=document.createElement("span");s.className="note";s.textContent=r.sent?"odoslané učiteľke":"čaká na internet";d.append(s);
     const a=document.createElement("audio");a.controls=true;a.src=URL.createObjectURL(r.blob);d.append(a);
-    const dl=document.createElement("a");dl.className="btn g";dl.textContent="Stiahnuť";dl.href=a.src;dl.download=r.name.replace(/[^\w\- ]+/g,"")+(r.type.includes("mp4")?".m4a":".webm");d.append(dl);
+    const dl=document.createElement("button");dl.className="btn g";dl.textContent="Uložiť";
+    dl.onclick=async()=>{
+      const mime=(r.type||"audio/webm").split(";")[0], ext=mime.includes("mp4")||mime.includes("m4a")?"m4a":(mime.split("/")[1]||"webm");
+      const fname=(r.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"_")||"nahravka")+"."+ext;
+      const file=new File([r.blob],fname,{type:mime});
+      try{ if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:r.name});return} }catch(e){ if(e&&e.name==="AbortError") return }
+      const u=URL.createObjectURL(file),l=document.createElement("a");l.href=u;l.download=fname;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
+    };d.append(dl);
     const x=document.createElement("button");x.className="btn g";x.textContent="Vymazať";
     x.onclick=()=>{openModal(`<h2>Vymazať nahrávku?</h2><p>Nahrávka sa vymaže z tohto mobilu. ${r.sent?"Kópia u pani učiteľky ostane.":"Ešte nebola odoslaná, stratí sa natrvalo."}</p><div style="display:flex;gap:10px"><button class="btn p" id="yes">Vymazať</button><button class="btn g" id="no">Nechať</button></div>`);$("#no").onclick=closeModal;$("#yes").onclick=async()=>{await recDel(r.id);closeModal();listRec()}};
     d.append(x); el.append(d);
