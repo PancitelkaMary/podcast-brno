@@ -35,7 +35,6 @@ label.q{display:block;font-weight:800;margin:16px 0 6px}
 textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16px;background:#fff;min-height:48px}
 textarea{min-height:92px;resize:vertical}
 .notes textarea{min-height:52vh}
-nav.tabs button{font-size:13px}
 textarea:focus,input:focus{outline:none;border-color:var(--sky)}
 .btn{border:0;border-radius:14px;padding:12px 18px;min-height:48px;font-weight:800;background:var(--blue);color:#fff}
 .btn.y{background:var(--yel);color:#1b1b1b}.btn.g{background:#e8eef8;color:var(--blue)}.btn.p{background:var(--pink)}
@@ -55,6 +54,9 @@ nav.tabs button{flex:1;max-width:190px;border:0;background:none;padding:10px 4px
 nav.tabs button svg{width:26px;height:26px}
 nav.tabs button.on{color:var(--blue)}
 nav.tabs button.on svg{color:var(--yel)}
+nav.tabs button{flex:1 1 0;min-width:0;font-size:12px;line-height:1.15;padding-inline:1px;text-align:center;hyphens:none;word-break:keep-all}
+@media(max-width:420px){nav.tabs{gap:2px;padding-inline:2px}nav.tabs button{font-size:10.5px;letter-spacing:-.3px;padding-inline:0}}
+@media(max-width:380px){nav.tabs button{font-size:9.5px;letter-spacing:-.35px}nav.tabs button svg{width:23px;height:23px}}
 .hero{background:var(--blue);color:#fff;border-radius:var(--r);padding:22px;position:relative;overflow:hidden}
 .hero h2{font-size:30px}
 .hero p{margin:8px 0 0;opacity:.95}
@@ -99,6 +101,18 @@ nav.tabs button.on svg{color:var(--yel)}
 .zb img{width:110px;border-radius:12px}
 .zbn{display:block;font-family:"Baloo 2",Nunito,sans-serif;font-size:20px;color:var(--blue);line-height:1.2}
 .zbi{margin:4px 0 0;font-size:15px}
+.svq{padding:14px 0;border-top:1px solid var(--line)}.svq:first-of-type{border-top:0}
+.faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.face{border:2px solid transparent;background:#f4f7fc;border-radius:14px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px}
+.face small{font-size:12px;line-height:1.2;text-align:center}
+.face.on{border-color:var(--blue);background:#e8eef8}
+.thermo{width:100%;-webkit-appearance:none;appearance:none;height:22px;border-radius:99px;background:linear-gradient(90deg,var(--sky),var(--yel),var(--pink));margin-top:12px}
+.thermo::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:#fff;border:4px solid var(--blue)}
+.thermo::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:4px solid var(--blue)}
+.thermo.unset::-webkit-slider-thumb{border-color:#9aa6bd}.thermo.unset{opacity:.75}
+.thl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px;gap:8px}.thv{font-weight:800;color:var(--blue)}
+.svs{padding:10px 0;border-top:1px solid var(--line)}.svrow{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}.svrow span{display:inline-flex;align-items:center;gap:4px;font-weight:800}
+.thermo-m i{background:linear-gradient(90deg,var(--sky),var(--yel),var(--pink))}
 .steps{list-style:none;counter-reset:s;padding:0;margin:16px 0 0}
 .steps li{counter-increment:s;background:var(--card);border-radius:var(--r);padding:14px 16px 14px 64px;margin-bottom:10px;position:relative;box-shadow:0 2px 0 var(--line)}
 .steps li::before{content:counter(s);position:absolute;left:14px;top:14px;width:36px;height:36px;border-radius:50%;background:var(--yel);color:#1b1b1b;font:800 20px/36px "Baloo 2",Nunito,sans-serif;text-align:center}
@@ -310,6 +324,7 @@ const STEPS=[
  ["Poznámky","Sem si každý zapisuje vlastné poznámky z workshopu."],
  ["Podcast","Tu nájdete pomocné otázky k vašej téme a pripravíte si scenár. Aplikácia vám ukáže, či sa zmestíte do 8 minút."],
  ["Nahrávky","Nahrajte rozhovor so sprievodcom, zvuky podzemia alebo vlastný komentár. Jedna nahrávka má najviac 3 minúty."],
+ ["Spätná väzba","Na konci dňa ohodnoťte smajlíkmi a teplomerom, ako sa vám páčilo, a napíšte pár viet."],
  ["Bez signálu nevadí","V podzemí sa všetko uloží v mobile a odošle sa samo, keď budete mať internet. Kým sa to neodošle, neodhlasujte sa."],
  ["Pani učiteľka to vidí","Vaše odpovede a nahrávky vidí pani učiteľka priebežne. Po exkurzii sa k nim vrátite s rovnakým kódom."]];
 function renderIntro(){
@@ -344,13 +359,14 @@ const ICONS={
  exponaty:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="13" r="4"/><path d="M4 8h3l2-3h6l2 3h3v12H4z"/></svg>',
  podcast:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
  poznamky:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/></svg>',
+ spatna:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M15 10h.01"/><path d="M9.5 12.5a3.5 3.5 0 0 0 5 0"/></svg>',
  nahravky:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg>'};
-const TABS=[["ulohy","Úlohy"],["exponaty","Čo to je?"],["poznamky","Poznámky"],["podcast","Podcast"],["nahravky","Nahrávky"]];
+const TABS=[["ulohy","Úlohy"],["exponaty","Čo to je?"],["poznamky","Poznámky"],["podcast","Podcast"],["nahravky","Nahrávky"],["spatna","Spätná väzba"]];
 function renderTabs(){
   $("#tabs").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${tab===k?"on":""}">${ICONS[k]}${l}</button>`).join("");
   document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;ls.set("tab",tab);renderTabs();render();scrollTo(0,0)});
 }
-function render(){({ulohy:rUlohy,exponaty:rExpo,poznamky:rNotes,podcast:rPodcast,nahravky:rRec})[tab]();updateFields();bindFields()}
+function render(){({ulohy:rUlohy,exponaty:rExpo,poznamky:rNotes,podcast:rPodcast,nahravky:rRec,spatna:rSV})[tab]();updateFields();bindFields()}
 
 function field(key,label,ph){
   const v=data[key]?data[key].v:"";
@@ -443,6 +459,37 @@ async function processPhotos(){
 addEventListener("online",()=>processPhotos().then(()=>{if(tab==="exponaty"&&me&&me.topic)render()}));
 setInterval(()=>{if(ls.get("fotoq",[]).length)processPhotos().then(()=>{if(tab==="exponaty"&&document.activeElement.tagName!=="TEXTAREA")render()})},30000);
 function shrink(file,max,qual){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",qual||.75).split(",")[1])};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+
+/* ======= SPÄTNÁ VÄZBA ======= */
+const SV_SMILE=[["m1","Mendelovo múzeum"],["m2","Labyrint pod Zelným trhom"],["m3","Workshop o GMO"],["m4","Práca s aplikáciou"]];
+const SV_TEMP=[["t1","Ako nám išla spolupráca vo dvojici?","nešla nám","výborne"],["t2","Koľko nového som sa dnes naučil(a)?","takmer nič","veľmi veľa"],["t3","Ako veľmi som sa dnes zapájal(a)?","vôbec","naplno"]];
+const SV_TEXT=[["o1","Čo ma dnes najviac zaujalo?"],["o2","Čo by som na exkurzii alebo v aplikácii zmenil(a)?"],["o3","Odkaz pre pani učiteľku"]];
+const FACES=[["4","výborne","var(--grn)","M8 14.5c1.2 2 6.8 2 8 0"],["3","dobre","var(--yel)","M8.5 15c1.3 1 5.7 1 7 0"],["2","ujde to","var(--ora)","M8.5 15h7"],["1","nebavilo ma to","var(--pink)","M8.5 16c1.3-1.4 5.7-1.4 7 0"]];
+const face=(c,m)=>`<svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="${c}"/><circle cx="8.5" cy="9.5" r="1.4" fill="#14213a"/><circle cx="15.5" cy="9.5" r="1.4" fill="#14213a"/><path d="${m}" stroke="#14213a" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
+const svk=id=>"sv_"+me.code+"_"+id;
+function rSV(){
+  const lab={...Object.fromEntries(SV_SMILE),...Object.fromEntries(SV_TEMP.map(x=>[x[0],x[1]]))};
+  $("#main").innerHTML=`<div class="hero"><h2>Spätná väzba</h2><p>Vyplň na konci dňa. Odpovede sú tvoje vlastné a môžeš ich neskôr upraviť.</p></div>
+  <div class="card" style="margin-top:16px"><h3>Ako sa ti páčilo?</h3>
+   ${SV_SMILE.map(([id,t])=>`<div class="svq"><b>${t}</b><div class="faces" role="radiogroup" aria-label="${t}">${FACES.map(([v,l,c,m])=>`<button class="face${data[svk(id)]?.v===v?" on":""}" data-sv="${id}" data-v="${v}" role="radio" aria-checked="${data[svk(id)]?.v===v}" aria-label="${l}">${face(c,m)}<small>${l}</small></button>`).join("")}</div></div>`).join("")}</div>
+  <div class="card"><h3>Teplomer</h3><p class="note">Posuň teplomer od studeného po horúci.</p>
+   ${SV_TEMP.map(([id,t,lo,hi])=>{const v=data[svk(id)]?.v;return `<div class="svq"><b>${t}</b><input type="range" min="1" max="10" step="1" class="thermo${v?"":" unset"}" data-svt="${id}" value="${v||5}" aria-label="${t}"><div class="thl"><span>${lo}</span><span class="thv" id="thv_${id}">${v?v+" / 10":"posuň ma"}</span><span>${hi}</span></div></div>`}).join("")}</div>
+  <div class="card"><h3>Napíš nám</h3>${SV_TEXT.map(([id,t])=>field(svk(id),t)).join("")}</div>`;
+  document.querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>{put(svk(b.dataset.sv),b.dataset.v,"Spätná väzba: "+lab[b.dataset.sv]);document.querySelectorAll(`[data-sv="${b.dataset.sv}"]`).forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-checked",x===b)})});
+  document.querySelectorAll("[data-svt]").forEach(r=>{const id=r.dataset.svt;
+    r.oninput=()=>{r.classList.remove("unset");$("#thv_"+id).textContent=r.value+" / 10"};
+    r.onchange=()=>{r.classList.remove("unset");put(svk(id),r.value,"Spätná väzba: "+lab[id]);$("#thv_"+id).textContent=r.value+" / 10"}});
+  document.querySelectorAll("[data-k^='sv_']").forEach(el=>{const t=SV_TEXT.find(x=>el.dataset.k.endsWith("_"+x[0]));if(t)el.dataset.q="Spätná väzba: "+t[1]});
+}
+function svSummary(answers){
+  const sv=answers.filter(a=>a.k.startsWith("sv_")); if(!sv.length) return '<div class="card"><h3>Spätná väzba</h3><p class="note">Zatiaľ ju nikto nevyplnil.</p></div>';
+  const by=id=>sv.filter(a=>a.k.endsWith("_"+id)&&String(a.v).trim());
+  const people=new Set(sv.map(a=>a.by)).size;
+  return `<div class="card"><h3>Spätná väzba · vyplnilo ${people} ${people===1?"žiak":people<5?"žiaci":"žiakov"}</h3>
+   ${SV_SMILE.map(([id,t])=>{const r=by(id);return `<div class="svs"><b>${t}</b><div class="svrow">${FACES.map(([v,l,c,m])=>`<span title="${l}">${face(c,m).replace('width="44" height="44"','width="26" height="26"')} ${r.filter(a=>a.v===v).length}</span>`).join("")}</div></div>`}).join("")}
+   ${SV_TEMP.map(([id,t])=>{const r=by(id),avg=r.length?r.reduce((x,a)=>x+ +a.v,0)/r.length:0;return `<div class="svs"><b>${t}</b><div class="meter thermo-m"><i style="width:${avg*10}%"></i></div><span class="note">${r.length?"priemer "+avg.toFixed(1).replace(".",",")+" / 10 ("+r.length+")":"bez odpovedí"}</span></div>`}).join("")}
+   ${SV_TEXT.map(([id,t])=>{const r=by(id);return `<div class="svs"><b>${t}</b>${r.length?r.map(a=>`<div class="ans"><b>${esc(a.by)}</b>${esc(a.v)}</div>`).join(""):'<p class="note">bez odpovedí</p>'}</div>`}).join("")}</div>`;
+}
 
 /* ======= MOJE POZNÁMKY ======= */
 function rNotes(){
@@ -620,13 +667,13 @@ async function tLoad(){
   try{
     const j=await rpc("prehlad",{p_kod:ls.get("teacher","")}); setSync("ok","aktualizované "+new Date().toLocaleTimeString("sk",{hour:"2-digit",minute:"2-digit"}));
     const totalFor=n=>STATIONS.filter(s=>s.tp.includes(n)).reduce((a,s)=>a+s.q.length,0)+PARTS.length;
-    $("#main").innerHTML=`<p class="note">Obnovuje sa každých 20 sekúnd. Ťuknite na tému pre podrobnosti. Všetko nájdete aj v Supabase v časti Table Editor.</p><div class="tlist">${TOPICS.map((T,i)=>{
+    $("#main").innerHTML=`<p class="note">Obnovuje sa každých 20 sekúnd. Ťuknite na tému pre podrobnosti. Všetko nájdete aj v Supabase v časti Table Editor.</p>${svSummary(j.answers)}<div class="tlist">${TOPICS.map((T,i)=>{
       const n=i+1,ans=j.answers.filter(a=>+a.topic===n),who=j.logins.filter(l=>+l.topic===n).map(l=>l.code),rec=j.audio.filter(a=>+a.topic===n);
-      const filled=ans.filter(a=>String(a.v).trim()&&!a.k.startsWith("_")).length,last=ans.reduce((m,a)=>Math.max(m,a.t),0);
+      const filled=ans.filter(a=>String(a.v).trim()&&!a.k.startsWith("_")&&!a.k.startsWith("sv_")).length,last=ans.reduce((m,a)=>Math.max(m,a.t),0);
       return `<div class="tcard"><button data-o="${n}" style="all:unset;cursor:pointer;display:block;width:100%"><h3>${n}. ${esc(T.t)}</h3>
        <div class="tmeta">${who.length?esc(who.join(", ")):"nikto zatiaľ nie je prihlásený"} · ${filled} odpovedí z ${totalFor(n)} · nahrávky: ${rec.length}${rec.some(r=>String(r.path).startsWith("final/"))?" · <b>finálny podcast ✔</b>":""}${last?" · naposledy "+new Date(last).toLocaleTimeString("sk",{hour:"2-digit",minute:"2-digit"}):""}</div>
        <div class="meter"><i style="width:${Math.min(100,filled/totalFor(n)*100)}%"></i></div></button>
-       ${open.has(n)?`<div style="margin-top:10px">${ans.filter(a=>!a.k.startsWith("_")).sort((a,b)=>a.k.localeCompare(b.k)).map(a=>`<div class="ans"><b>${esc(a.q||a.k)} · ${esc(a.by)}</b>${a.k.startsWith("fimg_")&&/^[A-Za-z0-9+/=]+$/.test(a.v)?`<img src="data:image/jpeg;base64,${a.v}" alt="" style="width:140px;border-radius:10px">`:esc(a.v)}</div>`).join("")||'<p class="note">Zatiaľ bez odpovedí.</p>'}
+       ${open.has(n)?`<div style="margin-top:10px">${ans.filter(a=>!a.k.startsWith("_")&&!a.k.startsWith("sv_")).sort((a,b)=>a.k.localeCompare(b.k)).map(a=>`<div class="ans"><b>${esc(a.q||a.k)} · ${esc(a.by)}</b>${a.k.startsWith("fimg_")&&/^[A-Za-z0-9+/=]+$/.test(a.v)?`<img src="data:image/jpeg;base64,${a.v}" alt="" style="width:140px;border-radius:10px">`:esc(a.v)}</div>`).join("")||'<p class="note">Zatiaľ bez odpovedí.</p>'}
        ${rec.map(r=>`<div class="ans"><b>Nahrávka · ${esc(r.code)}</b>${`<a href="${esc(URLB+"/storage/v1/object/public/nahravky/"+r.path)}" target="_blank" rel="noopener">${esc(r.name)}</a>`}</div>`).join("")}</div>`:""}</div>`}).join("")}</div>
       <button class="btn g" id="tOut" style="margin-top:16px">Odhlásiť sa</button>`;
     document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const n=+b.dataset.o;open.has(n)?open.delete(n):open.add(n);tLoad()});
