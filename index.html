@@ -34,6 +34,8 @@ main{max-width:760px;margin:0 auto;padding:18px 16px}
 label.q{display:block;font-weight:800;margin:16px 0 6px}
 textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16px;background:#fff;min-height:48px}
 textarea{min-height:92px;resize:vertical}
+.notes textarea{min-height:52vh}
+nav.tabs button{font-size:13px}
 textarea:focus,input:focus{outline:none;border-color:var(--sky)}
 .btn{border:0;border-radius:14px;padding:12px 18px;min-height:48px;font-weight:800;background:var(--blue);color:#fff}
 .btn.y{background:var(--yel);color:#1b1b1b}.btn.g{background:#e8eef8;color:var(--blue)}.btn.p{background:var(--pink)}
@@ -69,6 +71,7 @@ nav.tabs button.on svg{color:var(--yel)}
 .hbtn{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid #fff;background:transparent;color:#fff;font:800 20px/1 "Baloo 2",Nunito,sans-serif}
 .back{border:0;background:none;color:var(--blue);font-weight:800;padding:8px 0;margin-bottom:8px;min-height:44px}
 @media(max-width:420px){header.top h1{font-size:19px}.sync #sTxt{display:none}}
+@media(max-width:380px){header.top h1{font-size:16px}.logoH{height:24px}}
 .login input{text-transform:uppercase;font-size:22px;letter-spacing:.08em;text-align:center;margin:18px 0 12px;font-weight:800}
 .err{color:#c4183d;font-weight:700;min-height:24px}
 .ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
@@ -303,6 +306,7 @@ const STEPS=[
  ["Vyberte si tému","Obaja z dvojice si zvoľte rovnaké číslo témy. Budete mať spoločné poznámky a uvidíte, čo napísal ten druhý."],
  ["Úlohy","Uvidíte len úlohy k vašej téme. Odpovedajte na ne vlastnými slovami priamo na mieste, kde ste."],
  ["Čo to je?","Odfoťte, čo vás v Brne zaujme, pomenujte to a pridajte do vašej zbierky. Dostanete o tom aj krátke informácie. Bez signálu sa informácie doplnia neskôr. Exponáty z Mendelovho múzea nájdete aj v zozname."],
+ ["Poznámky","Sem si každý zapisuje vlastné poznámky z workshopu."],
  ["Podcast","Tu nájdete pomocné otázky k vašej téme a pripravíte si scenár. Aplikácia vám ukáže, či sa zmestíte do 8 minút."],
  ["Nahrávky","Nahrajte rozhovor so sprievodcom, zvuky podzemia alebo vlastný komentár. Jedna nahrávka má najviac 3 minúty."],
  ["Bez signálu nevadí","V podzemí sa všetko uloží v mobile a odošle sa samo, keď budete mať internet. Kým sa to neodošle, neodhlasujte sa."],
@@ -338,13 +342,14 @@ const ICONS={
  ulohy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.5" fill="currentColor"/><circle cx="4.5" cy="12" r="1.5" fill="currentColor"/><circle cx="4.5" cy="18" r="1.5" fill="currentColor"/></svg>',
  exponaty:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="13" r="4"/><path d="M4 8h3l2-3h6l2 3h3v12H4z"/></svg>',
  podcast:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+ poznamky:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/></svg>',
  nahravky:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg>'};
-const TABS=[["ulohy","Úlohy"],["exponaty","Čo to je?"],["podcast","Podcast"],["nahravky","Nahrávky"]];
+const TABS=[["ulohy","Úlohy"],["exponaty","Čo to je?"],["poznamky","Poznámky"],["podcast","Podcast"],["nahravky","Nahrávky"]];
 function renderTabs(){
   $("#tabs").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${tab===k?"on":""}">${ICONS[k]}${l}</button>`).join("");
   document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;ls.set("tab",tab);renderTabs();render();scrollTo(0,0)});
 }
-function render(){({ulohy:rUlohy,exponaty:rExpo,podcast:rPodcast,nahravky:rRec})[tab]();updateFields();bindFields()}
+function render(){({ulohy:rUlohy,exponaty:rExpo,poznamky:rNotes,podcast:rPodcast,nahravky:rRec})[tab]();updateFields();bindFields()}
 
 function field(key,label,ph){
   const v=data[key]?data[key].v:"";
@@ -437,6 +442,13 @@ async function processPhotos(){
 addEventListener("online",()=>processPhotos().then(()=>{if(tab==="exponaty"&&me&&me.topic)render()}));
 setInterval(()=>{if(ls.get("fotoq",[]).length)processPhotos().then(()=>{if(tab==="exponaty"&&document.activeElement.tagName!=="TEXTAREA")render()})},30000);
 function shrink(file,max,qual){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",qual||.75).split(",")[1])};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+
+/* ======= MOJE POZNÁMKY ======= */
+function rNotes(){
+  const k="mojepozn_"+me.code;
+  $("#main").innerHTML=`<div class="hero"><h2>Moje poznámky</h2><p>Sem si zapisuj informácie z workshopu. Poznámky sú tvoje vlastné, spolužiak z dvojice ich nevidí.</p></div>
+  <div class="card notes" style="margin-top:16px">${field(k,"Poznámky z workshopu","Čo ste sa dozvedeli? Dôležité pojmy, príklady, zaujímavosti…")}</div>`;
+}
 
 /* ======= PODCAST ======= */
 const PARTS=[["p_uvod","Úvod (asi 1 minúta)","Ako pozdravíte poslucháčov a predstavíte tému? Prvou vetou nadviažte na predchádzajúcu tému."],
