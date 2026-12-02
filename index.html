@@ -293,13 +293,13 @@ $("#fLogin").addEventListener("submit",async e=>{
 function start(){
   $("#vLogin").classList.add("hidden"); $("#vApp").classList.remove("hidden");
   if(!me.topic){renderPickTopic();return}
-  loadData(); $("#hTopic").textContent="Téma "+me.topic; $("#hHelp").classList.remove("hidden"); renderTabs(); render(); flush(); pull();
+  loadData(); $("#hTopic").textContent="Téma "+me.topic; $("#hHelp").classList.remove("hidden"); renderTabs(); render(); flush(); pull(); processPhotos();
 }
 
 const STEPS=[
  ["Vyberte si tému","Obaja z dvojice si zvoľte rovnaké číslo témy. Budete mať spoločné poznámky a uvidíte, čo napísal ten druhý."],
  ["Úlohy","Uvidíte len úlohy k vašej téme. Odpovedajte na ne vlastnými slovami priamo na mieste, kde ste."],
- ["Exponáty","Stojíte v Mendelovom múzeu pri zaujímavom predmete? Ťuknite naň v zozname a dozviete sa o ňom viac. Zapíšte si k nemu poznámku."],
+ ["Čo to je?","Odfoťte čokoľvek, čo vás v Brne zaujme, a dostanete o tom krátke informácie. Bez signálu sa fotka odloží a informácie sa doplnia neskôr. Exponáty z Mendelovho múzea nájdete aj v zozname."],
  ["Podcast","Tu nájdete pomocné otázky k vašej téme a pripravíte si scenár. Aplikácia vám ukáže, či sa zmestíte do 8 minút."],
  ["Nahrávky","Nahrajte rozhovor so sprievodcom, zvuky podzemia alebo vlastný komentár. Jedna nahrávka má najviac 3 minúty."],
  ["Bez signálu nevadí","V podzemí sa všetko uloží v mobile a odošle sa samo, keď budete mať internet. Kým sa to neodošle, neodhlasujte sa."],
@@ -336,7 +336,7 @@ const ICONS={
  exponaty:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="13" r="4"/><path d="M4 8h3l2-3h6l2 3h3v12H4z"/></svg>',
  podcast:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
  nahravky:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg>'};
-const TABS=[["ulohy","Úlohy"],["exponaty","Exponáty"],["podcast","Podcast"],["nahravky","Nahrávky"]];
+const TABS=[["ulohy","Úlohy"],["exponaty","Čo to je?"],["podcast","Podcast"],["nahravky","Nahrávky"]];
 function renderTabs(){
   $("#tabs").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${tab===k?"on":""}">${ICONS[k]}${l}</button>`).join("");
   document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;ls.set("tab",tab);renderTabs();render();scrollTo(0,0)});
@@ -367,38 +367,56 @@ function rUlohy(){
   document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{place=b.dataset.p;ls.set("place",place);render()});
 }
 
-/* ======= EXPONÁTY ======= */
+/* ======= EXPONÁTY A FOTKY ======= */
 function rExpo(){
-  $("#main").innerHTML=`<div class="hero"><h2>Exponáty v Mendelovom múzeu</h2><p>Stojíš pri predmete? Ťukni naň a dozvieš sa o ňom viac. Funguje to aj bez internetu.</p></div>
-  <div class="card" style="margin-top:16px"><h3>Neviem, čo to je</h3><p class="lead">Odfoť predmet a aplikácia ti povie, čo vidíš. Potrebuješ internet.</p>
-   <label class="btn y" style="display:inline-flex;align-items:center;margin-top:12px">Odfotiť predmet<input id="iPhoto" type="file" accept="image/*" capture="environment" class="hidden"></label>
-   <div id="aiOut" class="photo"></div></div>
+  const q=ls.get("fotoq",[]).filter(f=>f.topic===me.topic);
+  const done=Object.entries(data).filter(([k,o])=>k.startsWith("foto_")&&o.v).sort((x,y)=>y[1].t-x[1].t);
+  $("#main").innerHTML=`<div class="hero"><h2>Čo to je?</h2><p>Odfoť čokoľvek, čo ťa v Brne zaujme: v múzeu, v labyrinte aj v meste. Dostaneš o tom krátke informácie.</p></div>
+  <div class="card" style="margin-top:16px">
+   <label class="btn y" style="display:inline-flex;align-items:center">Odfotiť<input id="iPhoto" type="file" accept="image/*" capture="environment" class="hidden"></label>
+   <div id="aiOut" class="photo"></div>
+   ${q.length?`<p class="note">Čaká na internet: ${q.length} ${q.length===1?"fotka":q.length<5?"fotky":"fotiek"}. Informácie sa doplnia samy.</p>`:""}</div>
+  ${done.length?`<div class="card"><h3>Naše fotky</h3>${done.map(([k,o])=>{const th=ls.get("th_"+k,"");return `<div class="ans">${th?`<img src="data:image/jpeg;base64,${th}" alt="" style="width:96px;border-radius:10px;float:right;margin:0 0 6px 10px">`:""}<span class="ftxt" data-fk="${k}"></span><div style="clear:both"></div></div>`}).join("")}<p class="note">Informácie od umelej inteligencie môžu obsahovať chyby. Overte si ich na popiske alebo u sprievodcu.</p></div>`:""}
+  <h3 style="margin:6px 0 10px">Exponáty v Mendelovom múzeu</h3>
   <div class="ex">${EXHIBITS.map((x,i)=>`<button data-x="${i}" style="background:${x.c}${x.c===C[5]?";color:#14213a":""}">${esc(x.t)}<small>${x.tp.includes(me.topic)?"pre vašu tému":"ťukni pre info"}</small></button>`).join("")}</div>`;
+  document.querySelectorAll("[data-fk]").forEach(el=>el.textContent=data[el.dataset.fk].v);
   document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{
     const x=EXHIBITS[+b.dataset.x],k="ex_"+b.dataset.x;
     openModal(`<h2 style="color:var(--blue)">${esc(x.t)}</h2><p>${esc(x.i)}</p><div class="info"><b>Všimni si:</b> ${esc(x.s)}</div>${field(k,"Moja poznámka k exponátu")}<button class="btn" id="cls" style="margin-top:12px">Zavrieť</button>`);
     updateFields();bindFields();$("#cls").onclick=closeModal;
   });
-  $("#iPhoto").onchange=e=>{const f=e.target.files[0];if(f)askAI(f)};
+  $("#iPhoto").onchange=e=>{const f=e.target.files[0];if(f)takePhoto(f)};
 }
-async function askAI(file){
+async function takePhoto(file){
   const out=$("#aiOut");
-  if(!API){out.innerHTML='<p class="err">Aplikácia ešte nie je prepojená s databázou, preto rozpoznávanie fotiek nefunguje. Nájdi predmet v zozname nižšie.</p>';return}
-  if(!navigator.onLine){out.innerHTML='<p class="err">Teraz nie si pripojený na internet. Skús to, keď budeš mať signál, alebo nájdi predmet v zozname nižšie.</p>';return}
-  out.innerHTML='<p class="note">Zmenšujem fotku…</p>';
-  try{
-    const b64=await shrink(file,1024);
-    out.innerHTML=`<img src="data:image/jpeg;base64,${b64}" alt="Tvoja fotka"><p class="note">Pýtam sa umelej inteligencie…</p>`;
-    const r=await fetch(URLB+"/functions/v1/rozpoznaj",{method:"POST",headers:hdr("application/json"),body:JSON.stringify({code:me.code,img:b64,tema:TOPICS[me.topic-1].t})});
-    const j=await r.json().catch(()=>({}));
-    if(!j.ok){out.innerHTML='<p class="err"></p>';out.firstChild.textContent=(j.error||"Nepodarilo sa")+". Nájdi predmet v zozname nižšie.";return}
-    const key="ai_"+Date.now();
-    out.innerHTML=`<img src="data:image/jpeg;base64,${b64}" alt="Tvoja fotka"><div class="info" id="aiTxt"></div><p class="note">Odpoveď umelej inteligencie môže obsahovať chyby. Over si ju na popiske v múzeu.</p><button class="btn g" id="aiSave">Uložiť do poznámok</button>`;
-    $("#aiTxt").textContent=j.text;
-    $("#aiSave").onclick=()=>{put(key,j.text,"Odfotený exponát (AI)");$("#aiSave").textContent="Uložené";$("#aiSave").disabled=true};
-  }catch(e){out.innerHTML='<p class="err">Nepodarilo sa. Skús to znova alebo nájdi predmet v zozname nižšie.</p>'}
+  if(!API){out.innerHTML='<p class="err">Aplikácia ešte nie je prepojená s databázou.</p>';return}
+  out.innerHTML='<p class="note">Spracúvam fotku…</p>';
+  let b64,th; try{b64=await shrink(file,900);th=await shrink(file,200)}catch(e){out.innerHTML='<p class="err">Fotku sa nepodarilo načítať.</p>';return}
+  const id="foto_"+Date.now(); try{localStorage.setItem(LS("th_"+id),JSON.stringify(th))}catch(e){}
+  const q=ls.get("fotoq",[]); q.push({id,b64,topic:me.topic,code:me.code}); ls.set("fotoq",q.slice(-12));
+  if(ls.get("fotoq",[]).length!==Math.min(q.length,12)){out.innerHTML='<p class="err">V mobile už nie je miesto na ďalšie fotky. Počkaj, kým budeš mať internet.</p>';return}
+  if(!navigator.onLine){out.innerHTML='<p class="note">Teraz nemáš internet. Fotka je odložená a informácie sa doplnia samy, keď budeš mať signál.</p>';return}
+  out.innerHTML='<p class="note">Pýtam sa umelej inteligencie…</p>';
+  await processPhotos(); if(tab==="exponaty") render();
 }
-function shrink(file,max){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.8).split(",")[1])};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+let fbusy=false;
+async function processPhotos(){
+  if(!API||fbusy||!navigator.onLine||!me||!me.topic) return; fbusy=true;
+  try{
+    for(const f of ls.get("fotoq",[])){
+      let j; try{const r=await fetch(URLB+"/functions/v1/rozpoznaj",{method:"POST",headers:hdr("application/json"),body:JSON.stringify({code:f.code,img:f.b64,tema:TOPICS[f.topic-1].t})});j=await r.json()}catch(e){break}
+      if(j&&j.ok){
+        const o={v:j.text,t:Date.now(),by:f.code};
+        if(f.topic===me.topic){data[f.id]=o;saveLocal()}
+        outbox.push({k:f.id,v:j.text,t:o.t,q:"Odfotené v Brne (informácie od AI)",tp:f.topic}); ls.set("outbox",outbox);
+        ls.set("fotoq",ls.get("fotoq",[]).filter(x=>x.id!==f.id));
+      }else{const o=$("#aiOut");if(o){o.innerHTML='<p class="err"></p>';o.firstChild.textContent=(j&&j.error?j.error:"Nepodarilo sa")+". Skúsim to znova neskôr."}break}
+    }
+  }finally{fbusy=false; flush()}
+}
+addEventListener("online",()=>processPhotos().then(()=>{if(tab==="exponaty"&&me&&me.topic)render()}));
+setInterval(()=>{if(ls.get("fotoq",[]).length)processPhotos().then(()=>{if(tab==="exponaty"&&document.activeElement.tagName!=="TEXTAREA")render()})},30000);
+function shrink(file,max){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.75).split(",")[1])};img.onerror=rej;img.src=URL.createObjectURL(file)})}
 
 /* ======= PODCAST ======= */
 const PARTS=[["p_uvod","Úvod (asi 1 minúta)","Ako pozdravíte poslucháčov a predstavíte tému? Prvou vetou nadviažte na predchádzajúcu tému."],

@@ -1,4 +1,4 @@
-// Podcast z Brna – rozpoznávanie odfoteného exponátu (Supabase Edge Function "rozpoznaj")
+// Mendel & Labyrint – rozpoznávanie odfotených vecí v Brne (Supabase Edge Function "rozpoznaj")
 // Potrebuje tajný kľúč ANTHROPIC_KEY (Edge Functions → Secrets).
 // Pri nasadení vypnite "Verify JWT" – funkcia si sama overí kód žiaka.
 
@@ -29,10 +29,11 @@ Deno.serve(async (req) => {
     if (typeof img !== "string" || img.length > 3_000_000) return json({ ok: false, error: "Fotka je príliš veľká" }, 400);
 
     const prompt =
-      "Si sprievodca v Mendelovom múzeu Masarykovej univerzity v Brne. Žiak 9. ročníka odfotil predmet alebo panel v expozícii. " +
-      "Po slovensky, spisovne a jednoducho, v 3 až 5 vetách napíš, čo je na fotke a ako to súvisí s Mendelom alebo genetikou. " +
-      `Pridaj jednu vetu, ako to môže dvojica použiť vo svojom podcaste na tému: "${String(tema).slice(0, 120)}". ` +
-      "Ak si nie si istý, čo na fotke je, povedz to otvorene a nič si nevymýšľaj.";
+      "Si priateľský sprievodca po Brne pre žiakov 9. ročníka zo Slovenska. Sú na exkurzii: Mendelovo múzeum v opátstve na Starom Brne, " +
+      "Labyrint pod Zelným trhom (stredoveké pivnice, alchymistická dielňa, pranier, klietka bláznov) a historické centrum Brna. " +
+      "Žiak odfotil, čo ho zaujalo. Po slovensky, spisovne a jednoducho, v 3 až 5 vetách napíš, čo je na fotke a zaujímavosť, ktorá k tomu patrí. " +
+      `Ak to súvisí s ich témou podcastu "${String(tema).slice(0, 120)}", pridaj jednu vetu, ako to môžu v podcaste použiť. ` +
+      "Ak si nie si istý, čo na fotke je, povedz to otvorene, opíš len to, čo naozaj vidíš, a nič si nevymýšľaj.";
 
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
