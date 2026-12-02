@@ -113,7 +113,11 @@ nav.tabs button{flex:1 1 0;min-width:0;font-size:12px;line-height:1.15;padding-i
 .thl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px;gap:8px}.thv{font-weight:800;color:var(--blue)}
 .svs{padding:10px 0;border-top:1px solid var(--line)}.svrow{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}.svrow span{display:inline-flex;align-items:center;gap:4px;font-weight:800}
 .thermo-m i{background:linear-gradient(90deg,var(--sky),var(--yel),var(--pink))}
-.brno summary{cursor:pointer}.brno h4{font-family:"Baloo 2",Nunito,sans-serif;color:var(--blue);font-size:20px;margin:18px 0 6px}
+.plan summary,.brno summary{cursor:pointer}
+.plist{list-style:none;padding:0;margin:12px 0}.plist li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}.plist b{color:var(--blue);white-space:nowrap}
+.mapbox{height:320px;border-radius:14px;overflow:hidden;background:#e8eef8}
+.mnum{background:var(--blue);color:#fff;border:3px solid var(--yel);border-radius:50%;font:800 14px/22px Nunito,sans-serif;text-align:center}
+.mstops{margin:10px 0 0;padding-left:22px;font-size:15px}.brno h4{font-family:"Baloo 2",Nunito,sans-serif;color:var(--blue);font-size:20px;margin:18px 0 6px}
 .bitem{border-top:1px solid var(--line);padding:10px 0}.bitem summary{font-weight:800}.bitem p{margin:8px 0 0}
 .steps{list-style:none;counter-reset:s;padding:0;margin:16px 0 0}
 .steps li{counter-increment:s;background:var(--card);border-radius:var(--r);padding:14px 16px 14px 64px;margin-bottom:10px;position:relative;box-shadow:0 2px 0 var(--line)}
@@ -663,7 +667,8 @@ async function startTeacher(){
   $("#vLogin").classList.add("hidden");$("#vApp").classList.remove("hidden");$("#tabs").innerHTML="";document.body.style.paddingBottom="20px";
   $("#hTitle").textContent="Prehľad triedy";$("#hTopic").textContent="učiteľka";
   if(!API){$("#main").innerHTML='<div class="card"><h2>Chýba prepojenie</h2><p>Doplňte do súboru config.js adresu a kľúč zo Supabase. Postup je v návode.</p></div>';setSync("off","bez databázy");return}
-  $("#main").innerHTML=brnoHTML()+'<div id="tdata"><p class="note">Načítavam prehľad…</p></div>';
+  $("#main").innerHTML=planHTML()+brnoHTML()+'<div id="tdata"><p class="note">Načítavam prehľad…</p></div>';
+  $("#planBox").addEventListener("toggle",e=>{if(e.target.open)loadMap()});
   await tLoad(); clearInterval(tInterval); tInterval=setInterval(tLoad,20000);
 }
 const BRNO=[
@@ -690,6 +695,32 @@ const BRNO=[
   ["Námestie slobody a orloj","Hlavné námestie mesta. Čierny orloj z leštenej žuly v tvare náboja (2010) pripomína obranu pred Švédmi. Každý deň o 11.00 z neho vypadne sklenená guľôčka a kto ju chytí, môže si ju nechať."],
   ["Vila Tugendhat","Funkcionalistická vila architekta Ludwiga Miesa van der Rohe z roku 1930, zapísaná do zoznamu UNESCO. Na exkurzii ju neuvidíte, ale je to najznámejšia moderná stavba Brna."]]]
 ];
+const PLAN=[["12:30","Odchod z Mendelovho múzea pešo smer centrum"],["12:45","Petrov: výhľad, legenda o zvonoch o 11.00"],["13:00","Zelný trh: obed, trh, fontána Parnas"],["13:50","Zraz pri vchode do Labyrintu (Zelný trh 21)"],["14:00","Prehliadka Labyrintu"],["potom","Cez priechod Starej radnice (drak, koleso, krivá fiála) pešo na Hlavní nádraží, asi 10 minút"]];
+const STOPS=[["Mendelovo múzeum",49.1913012,16.593784],["Petrov",49.1910184,16.6074144],["Labyrint / Zelný trh",49.1929156,16.6094064],["Stará radnica",49.1931014,16.6086734],["Hlavní nádraží",49.1904,16.6129]];
+const GMAPS="https://www.google.com/maps/dir/?api=1&travelmode=walking&origin="+STOPS[0][1]+","+STOPS[0][2]+"&destination="+STOPS[4][1]+","+STOPS[4][2]+"&waypoints="+STOPS.slice(1,4).map(x=>x[1]+","+x[2]).join("%7C");
+function planHTML(){
+  return `<details class="card plan" id="planBox"><summary><h3 style="display:inline">Plán dňa a mapa</h3><span class="note"> · ťuknite pre otvorenie</span></summary>
+   <ul class="plist">${PLAN.map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join("")}</ul>
+   <div id="map" class="mapbox" aria-label="Mapa trasy"></div>
+   <ol class="mstops">${STOPS.map(x=>`<li>${x[0]}</li>`).join("")}</ol>
+   <a class="btn y" href="${GMAPS}" target="_blank" rel="noopener" style="display:inline-flex;margin-top:10px">Navigovať pešo v Mapách Google</a>
+   <p class="note">Mapa sa načíta z internetu. Keď si ju raz otvoríte s pripojením, mobil si ju zapamätá aj na cestu.</p></details>`;
+}
+let mapDone=false;
+function loadMap(){
+  if(mapDone) return; mapDone=true;
+  const css=document.createElement("link");css.rel="stylesheet";css.href="vendor/leaflet/leaflet.css";document.head.append(css);
+  const sc=document.createElement("script");sc.src="vendor/leaflet/leaflet.js";
+  sc.onload=()=>{
+    const m=L.map("map",{scrollWheelZoom:false});
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(m);
+    const pts=STOPS.map(x=>[x[1],x[2]]);
+    STOPS.forEach((x,i)=>L.marker([x[1],x[2]],{icon:L.divIcon({className:"mnum",html:String(i+1),iconSize:[28,28]})}).addTo(m).bindPopup((i+1)+". "+x[0]));
+    m.fitBounds(pts,{padding:[30,30]});
+  };
+  sc.onerror=()=>{mapDone=false;$("#map").innerHTML='<p class="note" style="padding:12px">Mapa sa nenačítala, chýba internet. Použite tlačidlo navigácie, keď budete online.</p>'};
+  document.body.append(sc);
+}
 function brnoHTML(){
   return `<details class="card brno"><summary><h3 style="display:inline">O Brne – na rozprávanie</h3><span class="note"> · ťuknite pre otvorenie</span></summary>
   ${BRNO.map(([h,items])=>`<h4>${h}</h4>${items.map(([t,d])=>`<details class="bitem"><summary>${t}</summary><p>${d}</p></details>`).join("")}`).join("")}
