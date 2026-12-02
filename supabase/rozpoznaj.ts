@@ -1,6 +1,6 @@
 // Mendel & Labyrint – rozpoznávanie odfotených vecí v Brne (Supabase Edge Function "rozpoznaj")
 // Potrebuje tajný kľúč GEMINI_KEY (zadarmo z aistudio.google.com) alebo ANTHROPIC_KEY (Edge Functions → Secrets).
-// Pri nasadení vypnite "Verify JWT" – funkcia si sama overí kód žiaka a limit 10 fotiek.
+// Pri nasadení vypnite "Verify JWT" – funkcia si sama overí kód žiaka a limit 15 fotiek.
 
 const MODEL = "claude-haiku-5-5";
 const GEMINI_MODEL = "gemini-flash-lite-latest";
@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
 
     if (typeof img !== "string" || img.length > 3_000_000) return json({ ok: false, error: "Fotka je príliš veľká" }, 400);
 
-    // limit 10 fotiek na žiaka – overí aj platnosť kódu (funkcie môže volať len server)
+    // limit 15 fotiek na žiaka – overí aj platnosť kódu (funkcie môže volať len server)
     const url = Deno.env.get("SUPABASE_URL")!;
     let sk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
     if (!sk) { try { const o = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}"); sk = String(Object.values(o)[0] ?? ""); } catch (_e) { /* */ } }
@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
       fetch(`${url}/rest/v1/rpc/${fn}`, { method: "POST", headers: H, body: JSON.stringify({ p_kod: code }) }).then((r) => r.json());
     const zostava = await rpc("pouzi_fotku").catch(() => null);
     if (typeof zostava !== "number") return json({ ok: false, error: "Chyba servera" }, 500);
-    if (zostava < 0) return json({ ok: false, limit: true, error: "Minul si všetkých 10 fotiek" });
+    if (zostava < 0) return json({ ok: false, limit: true, error: "Minul si všetkých 15 fotiek" });
 
     const prompt =
       "Si priateľský sprievodca po Brne pre žiakov 9. ročníka zo Slovenska. Sú na exkurzii: Mendelovo múzeum v opátstve na Starom Brne, " +

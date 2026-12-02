@@ -377,8 +377,8 @@ function rExpo(){
   const ids=Object.keys(data).filter(k=>k.startsWith("fname_")).map(k=>k.slice(6)).sort((x,y)=>y-x);
   $("#main").innerHTML=`<div class="hero"><h2>Čo to je?</h2><p>Odfoť, čo ťa v Brne zaujme: v múzeu, v labyrinte aj v meste. Pomenuj to a pridaj do vašej zbierky. Dostaneš o tom aj krátke informácie.</p></div>
   <div class="card" style="margin-top:16px">
-   ${left>0?`<label class="btn y" style="display:inline-flex;align-items:center">Odfotiť<input id="iPhoto" type="file" accept="image/*" capture="environment" class="hidden"></label>`:`<p class="err">Minul si všetkých 10 fotiek.</p>`}
-   <p class="note">Zostáva ti ${left} z 10 fotiek. Foť len veci a miesta, nie ľudí.</p>
+   ${left>0?`<label class="btn y" style="display:inline-flex;align-items:center">Odfotiť<input id="iPhoto" type="file" accept="image/*" capture="environment" class="hidden"></label>`:`<p class="err">Minul si všetkých 15 fotiek.</p>`}
+   <p class="note">Zostáva ti ${left} z 15 fotiek. Foť len veci a miesta, nie ľudí.</p>
    <div id="aiOut" class="photo"></div>
    ${q.length?`<p class="note">Čaká na internet: ${q.length} ${q.length===1?"fotka":q.length<5?"fotky":"fotiek"}. Informácie sa doplnia samy.</p>`:""}</div>
   <div class="card"><h3>Naša zbierka</h3>${ids.length?ids.map(id=>{const img=data["fimg_"+id]?.v||"",ai=data["foto_"+id]?.v;return `<div class="zb">
@@ -397,7 +397,7 @@ function rExpo(){
   });
   if($("#iPhoto")) $("#iPhoto").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)takePhoto(f)};
 }
-function fotoLeft(){const srv=ls.get("zostava_"+me.code,10),wait=ls.get("fotoq",[]).filter(f=>f.code===me.code).length;return Math.max(0,srv-wait)}
+function fotoLeft(){const srv=ls.get("zostava_"+me.code,15),wait=ls.get("fotoq",[]).filter(f=>f.code===me.code).length;return Math.max(0,srv-wait)}
 async function takePhoto(file){
   if(fotoLeft()<=0){render();return}
   if(!API){$("#aiOut").innerHTML='<p class="err">Aplikácia ešte nie je prepojená s databázou.</p>';return}
