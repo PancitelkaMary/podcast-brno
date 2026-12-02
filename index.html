@@ -539,15 +539,24 @@ async function rRec(){
   <div class="card"><h3>Moje nahrávky</h3><div id="recList"><p class="note">Načítavam…</p></div></div>`;
   $("#recBtn").onclick=toggleRec; listRec(); uploadRecs();
 }
+/* mikrofón sa povolí raz a ostane pripravený, kým sa aplikácia používa (uvoľní sa po 10 min nečinnosti alebo pri zatvorení) */
+let micStream=null, micTimer=null;
+async function getMic(){
+  clearTimeout(micTimer);
+  if(micStream&&micStream.getAudioTracks().some(t=>t.readyState==="live")) return micStream;
+  micStream=await navigator.mediaDevices.getUserMedia({audio:true}); return micStream;
+}
+function releaseMicLater(ms){clearTimeout(micTimer);micTimer=setTimeout(()=>{if(micStream&&!(mr&&mr.state==="recording")){micStream.getTracks().forEach(t=>t.stop());micStream=null}},ms)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&!(mr&&mr.state==="recording")) releaseMicLater(60000)});
 async function toggleRec(){
   if(mr&&mr.state==="recording"){mr.stop();return}
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$("#recT").textContent="Tento mobil nahrávanie nepodporuje";return}
   try{
-    const st=await navigator.mediaDevices.getUserMedia({audio:true});
+    const st=await getMic();
     mr=new MediaRecorder(st); chunks=[];
     mr.ondataavailable=e=>chunks.push(e.data);
     mr.onstop=async()=>{
-      st.getTracks().forEach(t=>t.stop()); clearInterval(tInt); $("#recBtn").classList.remove("on"); $("#recBtn").textContent="Nahrávať";
+      releaseMicLater(600000); clearInterval(tInt); $("#recBtn").classList.remove("on"); $("#recBtn").textContent="Nahrávať";
       const blob=new Blob(chunks,{type:mr.mimeType||"audio/webm"});
       const name=($("#recName").value.trim()||"Nahrávka")+" ("+new Date().toLocaleTimeString("sk",{hour:"2-digit",minute:"2-digit"})+")";
       await recPut({id:Date.now(),topic:me.topic,code:me.code,name,blob,type:blob.type,sent:false});
