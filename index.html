@@ -701,6 +701,7 @@ const GMAPS="https://www.google.com/maps/dir/?api=1&travelmode=walking&origin="+
 function planHTML(){
   return `<details class="card plan" id="planBox"><summary><h3 style="display:inline">Plán dňa a mapa</h3><span class="note"> · ťuknite pre otvorenie</span></summary>
    <ul class="plist">${PLAN.map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join("")}</ul>
+   <div class="info"><b>Keď bude zima – električkou:</b> zo zastávky Mendlovo náměstí linkou č. 5 (smer Štefánikova čtvrť) alebo č. 6 (smer Královo Pole) na zastávku Česká, asi 3 až 4 zastávky. Odtiaľ pešo cez Náměstí Svobody (orloj) a Radnickou ulicou popri Starej radnici na Zelný trh, asi 8 až 10 minút. Kratšia chôdza: vystúpiť už na Šilingrovom náměstí a ísť cez Dominikánske námestie, asi 5 až 7 minút. Bez prestupu, stačí jeden krátky lístok.</div>
    <div id="map" class="mapbox" aria-label="Mapa trasy"></div>
    <ol class="mstops">${STOPS.map(x=>`<li>${x[0]}</li>`).join("")}</ol>
    <a class="btn y" href="${GMAPS}" target="_blank" rel="noopener" style="display:inline-flex;margin-top:10px">Navigovať pešo v Mapách Google</a>
