@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1D4F91">
+<title>Podcast z Brna</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1D4F91;--yel:#F2A900;--pink:#F65275;--vio:#9063CD;--ora:#FF9800;--grn:#97D700;--sky:#00A9E0;
+--bg:#F4F7FC;--card:#fff;--ink:#14213a;--mute:#5a6782;--line:#dbe3f0;--r:18px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom));overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.1;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+header.top{background:var(--blue);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 16px;position:sticky;top:0;z-index:5}
+header.top .row{display:flex;align-items:center;gap:12px;max-width:760px;margin:0 auto}
+header.top h1{font-size:24px;flex:1}
+.pill{background:var(--yel);color:#1b1b1b;border-radius:99px;padding:3px 12px;font-weight:800;font-size:14px;white-space:nowrap}
+.sync{font-size:13px;display:flex;align-items:center;gap:6px;opacity:.95;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--grn)}
+.dot.off{background:var(--ora)}.dot.err{background:var(--pink)}
+main{max-width:760px;margin:0 auto;padding:18px 16px}
+.card{background:var(--card);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:0 2px 0 var(--line)}
+.lead{color:var(--mute);margin:6px 0 0}
+label.q{display:block;font-weight:800;margin:16px 0 6px}
+textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16px;background:#fff;min-height:48px}
+textarea{min-height:92px;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:var(--sky)}
+.btn{border:0;border-radius:14px;padding:12px 18px;min-height:48px;font-weight:800;background:var(--blue);color:#fff}
+.btn.y{background:var(--yel);color:#1b1b1b}.btn.g{background:#e8eef8;color:var(--blue)}.btn.p{background:var(--pink)}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.saved{font-size:13px;color:var(--mute);margin-top:4px;min-height:18px}
+.place{display:flex;gap:10px;flex-wrap:wrap;padding-bottom:4px;margin-bottom:14px}
+.place button{flex:none;border:2px solid var(--blue);background:#fff;color:var(--blue);border-radius:99px;padding:8px 16px;font-weight:800;min-height:44px}
+.place button.on{background:var(--blue);color:#fff}
+.station{border-left:8px solid var(--c,var(--blue))}
+.station h2{font-size:24px}
+.station .num{font-weight:800;color:var(--c);font-size:14px}
+.info{background:#f0f5fc;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:16px}
+details.info summary{font-weight:800;cursor:pointer;color:var(--blue)}
+.mine{display:inline-block;background:var(--yel);border-radius:8px;padding:0 8px;font-size:13px;font-weight:800;margin-left:6px;vertical-align:middle}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav.tabs button{flex:1;max-width:190px;border:0;background:none;padding:10px 4px 12px;font-weight:800;font-size:14px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:64px}
+nav.tabs button svg{width:26px;height:26px}
+nav.tabs button.on{color:var(--blue)}
+nav.tabs button.on svg{color:var(--yel)}
+.hero{background:var(--blue);color:#fff;border-radius:var(--r);padding:22px;position:relative;overflow:hidden}
+.hero h2{font-size:30px}
+.hero p{margin:8px 0 0;opacity:.95}
+.hero svg.deco{position:absolute;right:-20px;bottom:-24px;width:150px;opacity:.9}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.topics button{border:2px solid var(--line);background:#fff;border-radius:16px;padding:12px;text-align:left;min-height:90px}
+.topics button b{display:block;font-family:"Baloo 2",Nunito,sans-serif;font-size:26px;color:var(--blue);line-height:1}
+.topics button.on{border-color:var(--yel);background:#fff8e6}
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--blue)}
+.login .box{background:#fff;border-radius:24px;padding:28px 22px;max-width:420px;width:100%}
+.login h1{font-size:34px;color:var(--blue)}
+.login input{text-transform:uppercase;font-size:22px;letter-spacing:.08em;text-align:center;margin:18px 0 12px;font-weight:800}
+.err{color:#c4183d;font-weight:700;min-height:24px}
+.ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.ex button{border:0;border-radius:16px;padding:14px;text-align:left;color:#fff;min-height:110px;font-weight:800;font-size:16px;display:flex;flex-direction:column;justify-content:space-between}
+.ex button small{font-weight:600;opacity:.9}
+.modal{position:fixed;inset:0;background:rgba(10,20,40,.55);display:grid;place-items:end center;z-index:20;padding:0}
+.modal .sheet{background:#fff;width:100%;max-width:760px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+.rec{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.rec audio{width:100%}
+.big{width:120px;height:120px;border-radius:50%;border:0;background:var(--pink);color:#fff;font-weight:800;font-size:18px;display:block;margin:10px auto;box-shadow:0 6px 0 #c23a58}
+.big.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.big.on{animation:none}}
+.timer{text-align:center;font-family:"Baloo 2",Nunito,sans-serif;font-size:34px;color:var(--pink)}
+.meter{height:12px;border-radius:99px;background:#e8eef8;overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--grn)}
+.tlist{display:grid;gap:12px}
+.tcard{border:2px solid var(--line);border-radius:16px;padding:14px;background:#fff}
+.tcard h3{font-size:20px}
+.tmeta{font-size:14px;color:var(--mute);margin-top:4px}
+.ans{border-top:1px solid var(--line);padding:8px 0;font-size:15px}
+.ans b{display:block;font-size:13px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+.photo img{max-width:100%;border-radius:14px;margin-top:10px}
+</style>
+</head>
+<body>
+
+<section id="vLogin" class="login">
+  <div class="box">
+    <h1>Podcast z Brna</h1>
+    <p class="lead">Mendelovo múzeum a Labyrint pod Zelným trhom. Prihlás sa kódom, ktorý si dostal od pani učiteľky.</p>
+    <form id="fLogin">
+      <input id="iCode" type="text" autocomplete="off" autocapitalize="characters" placeholder="BRNO-XXXX" aria-label="Prihlasovací kód">
+      <div class="err" id="loginErr"></div>
+      <button class="btn y" style="width:100%">Prihlásiť sa</button>
+    </form>
+  </div>
+</section>
+
+<div id="vApp" class="hidden">
+  <header class="top"><div class="row">
+    <h1 id="hTitle">Podcast z Brna</h1>
+    <span class="sync" id="sync"><span class="dot" id="sDot"></span><span id="sTxt">uložené</span></span>
+    <span class="pill" id="hTopic"></span>
+  </div></header>
+  <main id="main"></main>
+  <nav class="tabs" id="tabs"></nav>
+</div>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+
+<script>
+{
+/* ======= NASTAVENIA (súbor config.js) ======= */
+const CFG = window.PODCAST_CONFIG||{};
+const URLB = String(CFG.url||"").replace(/\/+$/,""), KEY = String(CFG.key||"");
+const API = !!(URLB&&KEY);
+
+/* ======= OBSAH ======= */
+const TOPICS = [
+ {t:"Kto bol Gregor Johann Mendel?",d:"Ako sa zo syna sedliaka stal mních, učiteľ, vedec a opát. Prečo jeho prácu za jeho života takmer nikto nepochopil?",
+  q:["Odkiaľ Mendel pochádzal a prečo vstúpil do kláštora?","Čo všetko v živote robil (mních, učiteľ, vedec, opát)?","Ako reagovali vedci na jeho objavy počas jeho života?","Kedy a kto jeho prácu znovu objavil?","Ktorý predmet z expozície najlepšie vystihuje jeho osobnosť?"]},
+ {t:"GMO: zázrak, alebo hrozba?",d:"Čo sú geneticky modifikované organizmy a v čom sa líšia od klasického šľachtenia, ktoré poznal Mendel. Príklady z praxe, argumenty za a proti a čo sme sa dozvedeli na workshope.",
+  q:["Ako by ste GMO vysvetlili spolužiakovi zo 6. ročníka?","V čom sa líši genetická úprava od Mendelovho šľachtenia?","Uveďte aspoň dva príklady GMO z praxe (napr. inzulín, odolné plodiny).","Aké sú najsilnejšie argumenty za a proti?","Čo nové ste sa dozvedeli na workshope a čo vás prekvapilo?"]},
+ {t:"Pokusy s hrachom",d:"Prečo si Mendel vybral práve hrach, ktoré znaky sledoval a ako dlho pokusy trvali?",
+  q:["Prečo bol hrach na pokusy vhodný?","Ktoré znaky Mendel sledoval?","Ako dlho pokusy trvali a s koľkými rastlinami pracoval?","Ako vyzeral jeden pokus krok za krokom?","Čo by ste dnes urobili inak, keby ste boli na jeho mieste?"]},
+ {t:"Mendelove zákony po našom",d:"Dominantné a recesívne znaky vysvetlené na príkladoch zo života (farba očí, ušné lalôčiky, krvné skupiny).",
+  q:["Čo je dominantný a čo recesívny znak?","Ako môžu mať dvaja hnedookí rodičia modrooké dieťa?","Vymyslite príklad zo života, na ktorom vysvetlíte dedičnosť.","Ktorý Mendelov poznatok platí dodnes?","Ako by ste to vysvetlili bez odborných slov?"]},
+ {t:"Mendel nebol len genetik",d:"Včelárstvo, meteorológia, záhrada a skleník. Čo všetko ho zaujímalo okrem hrachu?",
+  q:["Ktorým oblastiam sa Mendel venoval okrem hrachu?","Čo vieme o jeho včelárení?","Prečo meral počasie a čo zaznamenával?","Čo zostalo zo skleníka a záhrady dodnes?","Ktorý jeho záujem by vás bavil najviac?"]},
+ {t:"Od hrachu k DNA",d:"Ako Mendelove objavy súvisia s dnešnou genetikou: testy DNA, šľachtenie rastlín, dedičné choroby.",
+  q:["Čo je bunka, jadro, chromozóm, DNA a gén a ako súvisia?","Ako sa z Mendelových „faktorov“ stali gény?","Na čo sa dnes používajú testy DNA?","Ktorú dedičnú chorobu ste spoznali v expozícii?","Čo by Mendela na dnešnej genetike najviac prekvapilo?"]},
+ {t:"Brno včera a dnes",d:"Ako vyzeralo mesto v čase Mendela a v stredoveku a čo sme cestou videli v historickom centre.",
+  q:["Čo ste videli cestou z Mendlovho námestia na Zelný trh?","Ako mohlo Brno vyzerať v stredoveku a v 19. storočí?","Čo vás na Brne prekvapilo v porovnaní s Bratislavou?","Ktoré miesto by ste odporučili turistom?","Ako vaša téma spája obe časti výletu?"]},
+ {t:"Prečo vzniklo podzemie pod námestím?",d:"Načo slúžili pivnice, ako ich ľudia kopali a ako sa z nich stal labyrint.",
+  q:["Ako hlboko a aké dlhé sú chodby labyrintu?","Prečo mal každý dom na námestí vlastnú pivnicu?","Ako sa z pivníc stal labyrint?","Aký bol pocit zísť do podzemia (teplota, zvuky, vôňa)?","Ktoré legendy o podzemí sú pravdivé a ktoré nie?"]},
+ {t:"Trh na povrchu, sklady pod zemou",d:"Čo sa na Zelnom trhu predávalo kedysi a dnes a ako sa skladovali potraviny, víno a pivo bez chladničky.",
+  q:["Čo sa na Zelnom trhu predáva dnes a čo kedysi?","Ako sa skladovali potraviny, víno a pivo?","Prečo sa v pivnici potraviny dlhšie udržia?","Čím si ľudia v podzemí svietili?","Ktorý archeologický nález vás zaujal?"]},
+ {t:"Tresty a spravodlivosť v stredoveku",d:"Pranier, klietka hanby a verejné ponižovanie. Ako sa trestalo kedysi a ako sa trestá dnes?",
+  q:["Ako vyzerá pranier a klietka bláznov?","Za čo mohli ľudí takto potrestať?","Prečo sa trestalo verejne na námestí?","Ako sa trestá dnes a čo je podľa vás spravodlivejšie?","Existuje aj dnes niečo ako verejné zahanbenie (napr. na internete)?"]},
+ {t:"Alchýmia: veda, alebo podvod?",d:"Čo hľadali alchymisti, prečo ich dielne bývali v podzemí a čo z ich práce prevzala dnešná chémia.",
+  q:["Čo alchymisti hľadali (kameň mudrcov, zlato, elixír)?","Aké predmety ste videli v alchymistickej dielni?","Prečo boli dielne skryté?","Ktoré postupy alchymistov používa dnešná chémia?","Bola alchýmia veda, alebo podvod? Aký je váš názor?"]},
+ {t:"Dva svety pod jednou strechou výletu",d:"Porovnanie oboch miest: veda v kláštore verzus život v podzemí mesta. Čo nás najviac prekvapilo a čo si z výletu odnášame?",
+  q:["V čom sa obe miesta líšia a čo majú spoločné?","Čo vás počas dňa najviac prekvapilo?","Čo ste sa naučili o vede a čo o každodennom živote?","Ktoré miesto by ste odporučili a prečo?","Ako uzavriete celý spoločný podcast triedy?"]}
+];
+
+const C = ["var(--blue)","var(--pink)","var(--vio)","var(--ora)","var(--sky)","var(--grn)"];
+const STATIONS = [
+ {p:"m",id:"m1",n:"Mendelovo múzeum · 1",t:"Mendelov život",c:C[0],tp:[1,12],
+  i:"Mendel sa narodil v roku 1822 v Sliezsku v roľníckej rodine. V roku 1843 vstúpil do augustiniánskeho kláštora na Starom Brne a prijal meno Gregor. Študoval vo Viedni, učil fyziku a prírodopis, v roku 1868 sa stal opátom. Zomrel 6. januára 1884. V múzeu sú aj jeho osobné veci a rukopisy.",
+  q:["Nájdi v expozícii tri udalosti z Mendelovho života, ktoré ťa zaujali. Zapíš ich aj s rokom.","Ktorý Mendelov osobný predmet by si vybral do podcastu a prečo?","Prečo podľa teba vedci jeho prácu dlho nepochopili?"]},
+ {p:"m",id:"m2",n:"Mendelovo múzeum · 2",t:"Pokusy s hrachom",c:C[1],tp:[3,4],
+  i:"V rokoch 1856 až 1863 Mendel vypestoval a sledoval desaťtisíce rastlín hrachu siateho. Sledoval 7 znakov, napríklad tvar a farbu semena, farbu kvetu či výšku stonky. Výsledky predstavil v roku 1865 v Brne. Vedci ich znovu objavili až v roku 1900.",
+  q:["Vyber jeden zo siedmich znakov a opíš, ako vyzerá jeho dominantná a recesívna podoba.","Vysvetli vlastnými slovami, čo je dominantný a čo recesívny znak.","Prečo bol hrach na pokusy vhodný? Nájdi aspoň dva dôvody."]},
+ {p:"m",id:"m3",n:"Mendelovo múzeum · 3",t:"Cesta do jadra bunky",c:C[2],tp:[2,6],
+  i:"Expozícia o genetike ťa prevedie od bunky cez jadro a chromozómy až k DNA a génom. Človek má v telových bunkách 46 chromozómov, teda 23 párov. Súčasťou výstavy sú aj informácie o geneticky modifikovaných organizmoch a dedičných chorobách.",
+  q:["Zoraď od najväčšieho po najmenšie: gén, bunka, chromozóm, jadro, DNA.","Čo sa v expozícii píše o GMO? Kto ich schvaľuje?","Vyber jednu dedičnú chorobu z expozície. Čím je spôsobená?"]},
+ {p:"m",id:"m4",n:"Mendelovo múzeum · 4",t:"Záhrada opátstva",c:C[5],tp:[5,7],
+  i:"V záhrade opátstva sa zachovali základy Mendelovho skleníka a stojí tu včelín. Mendel sa venoval aj včelárstvu, ovocinárstvu a meteorológii, roky pravidelne meral počasie. Pri opátstve stojí aj bazilika Nanebovzatia Panny Márie z červených tehál.",
+  q:["Čo všetko Mendel skúmal okrem hrachu? Zapíš aspoň tri oblasti a jeden zaujímavý detail.","Ako by si miesto, kde stál skleník, opísal poslucháčom, ktorí tam nikdy neboli?","Prečo mohlo byť pre Mendela dôležité sledovať počasie?"]},
+ {p:"c",id:"c1",n:"Cestou mestom",t:"Brno včera a dnes",c:C[4],tp:[7,12],
+  i:"Z Mendlovho námestia prejdete do historického centra až na Zelný trh, jedno z najstarších námestí v Brne, kde sa trh koná dodnes.",
+  q:["Zapíš tri veci, ktoré ste videli cestou na Zelný trh.","Čo ťa na Brne prekvapilo v porovnaní s Bratislavou?"]},
+ {p:"l",id:"l1",n:"Labyrint · 1",t:"Zostup do podzemia",c:C[0],tp:[8],
+  i:"Pivnice ležia 6 až 8 metrov pod námestím a chodby merajú takmer kilometer. Kedysi mal každý dom na Zelnom trhu vlastnú pivnicu. Labyrint vznikol ich prepojením. Sú tu gotické aj barokové pivnice.",
+  q:["Ako sa zmenil vzduch a teplota, keď ste zišli dole? Opíš, čo počuješ a cítiš.","Prečo vznikli pivnice práve pod domami na trhu?","Ktorá legenda o podzemí ťa zaujala? Je pravdivá?"]},
+ {p:"l",id:"l2",n:"Labyrint · 2",t:"Sklady bez chladničky",c:C[3],tp:[9],
+  i:"Pivnice slúžili najmä na skladovanie potravín, vína a piva, lebo v podzemí je stála chladná teplota. Prehliadka ukazuje aj to, čím si ľudia svietili, zbierku archeologických nálezov, starú vínnu pivnicu a dobovú krčmu.",
+  q:["Ako sa v pivniciach uchovávali potraviny, víno a pivo? Prečo to fungovalo?","Vyber jeden archeologický nález a opíš ho.","Čím si ľudia v podzemí svietili?"]},
+ {p:"l",id:"l3",n:"Labyrint · 3",t:"Pranier a klietka bláznov",c:C[1],tp:[10],
+  i:"V podzemí uvidíte repliky pranieru a klietky bláznov. Takéto zariadenia kedysi stáli priamo na námestí a slúžili na verejné potrestanie a zahanbenie.",
+  q:["Za aké previnenia mohli ľudí postaviť na pranier alebo zavrieť do klietky?","V čom sa líši trestanie vtedy a dnes? Je verejné zahanbenie spravodlivé?"]},
+ {p:"l",id:"l4",n:"Labyrint · 4",t:"Alchymistická dielňa",c:C[2],tp:[11],
+  i:"Alchymistické laboratórium pripomína lekárov, lekárnikov a prírodovedcov, ktorí žili v Brne. Alchymisti hľadali kameň mudrcov, spôsob, ako premeniť kovy na zlato, a elixír života. Pri tom zdokonalili postupy ako destilácia.",
+  q:["Zapíš aspoň tri predmety, ktoré si videl v dielni, a na čo slúžili.","Čo z práce alchymistov používa dnešná chémia?"]},
+ {p:"l",id:"z1",n:"Na záver dňa",t:"Čo si odnášam",c:C[3],tp:[12],
+  i:"Krátke zamyslenie po návrate z podzemia. Tieto odpovede pomôžu celej triede pri spoločnom závere podcastu.",
+  q:["Čo ťa dnes najviac prekvapilo?","Ktoré z dvoch miest by si odporučil kamarátovi a prečo?"]}
+];
+
+const EXHIBITS = [
+ {t:"Osobné veci a rukopisy",c:C[0],tp:[1],i:"Múzeum uchováva Mendelove osobné predmety a rukopisy. Rukopisy ukazujú, ako starostlivo si zapisoval výsledky a počítal pomery rastlín. Práve presné počítanie bolo na jeho práci nové.",s:"Všimni si písmo a čísla v rukopisoch. Čo prezrádzajú o tom, aký bol Mendel človek?"},
+ {t:"Hrach siaty",c:C[5],tp:[3,4],i:"Hrach sa samoopeľuje, rýchlo rastie a má ľahko rozlíšiteľné znaky. Mendel sledoval 7 znakov, napríklad guľaté a zvráskavené semeno alebo žlté a zelené semeno.",s:"Nájdi obrázky jednotlivých znakov. Ktorý znak je dominantný?"},
+ {t:"Bunka a jadro",c:C[4],tp:[6],i:"Bunka je základná stavebná jednotka živých organizmov. V jadre bunky je uložená dedičná informácia.",s:"Aké typy buniek ľudského tela výstava ukazuje?"},
+ {t:"Chromozómy",c:C[2],tp:[6,4],i:"Chromozómy sú pevne zbalené vlákna DNA. Človek ich má v telových bunkách 46, teda 23 párov. Jeden chromozóm z každého páru máme od mamy a druhý od otca.",s:"Prečo máme chromozómy v pároch a ako to súvisí s Mendelovými pokusmi?"},
+ {t:"DNA a gén",c:C[1],tp:[6],i:"DNA je molekula, ktorá nesie dedičnú informáciu. Gén je úsek DNA, ktorý určuje určitý znak alebo bielkovinu. Mendel gény nepoznal, hovoril o „faktoroch“.",s:"Ako je DNA uložená v bunke, aby sa do nej zmestila?"},
+ {t:"GMO",c:C[3],tp:[2],i:"Geneticky modifikovaný organizmus má zámerne upravenú DNA. Takto sa napríklad vyrába inzulín pomocou baktérií. Pestovanie a predaj GMO podliehajú prísnemu schvaľovaniu.",s:"Kto podľa expozície GMO schvaľuje? Zapíš to pre svoju tému."},
+ {t:"Dedičné choroby",c:C[1],tp:[6],i:"Niektoré choroby vznikajú zmenou v génoch alebo v počte chromozómov, napríklad Downov syndróm, pri ktorom má človek navyše jeden chromozóm 21.",s:"Ktoré dedičné choroby výstava spomína a ako sa dnes zisťujú?"},
+ {t:"Včelín",c:C[3],tp:[5],i:"V záhrade opátstva stojí včelín. Mendel bol aktívny včelár a pokúšal sa krížiť rôzne druhy včiel.",s:"Prečo mohli Mendela zaujímať aj včely, keď skúmal dedičnosť?"},
+ {t:"Meteorologické merania",c:C[4],tp:[5],i:"Mendel roky pravidelne meral teplotu, tlak vzduchu a zrážky a výsledky posielal odborníkom. Bol aj jedným z prvých, kto v Brne opísal tornádo.",s:"Ktoré prístroje na meranie počasia poznáš a ktoré používal Mendel?"},
+ {t:"Základy skleníka",c:C[5],tp:[5,3],i:"V záhrade sa zachovali základy skleníka, v ktorom Mendel pestoval rastliny na pokusy. Samotný skleník sa nezachoval.",s:"Odmeraj krokmi, aký veľký bol skleník. Stačilo by to na tisíce rastlín?"},
+ {t:"Bazilika a opátstvo",c:C[0],tp:[1,7],i:"Augustiniánske opátstvo na Starom Brne s bazilikou Nanebovzatia Panny Márie z červených tehál. Tu Mendel žil, učil sa a pracoval.",s:"Čím sa bazilika líši od kostolov, ktoré poznáš zo Slovenska?"}
+];
+
+/* ======= STAV ======= */
+const LS = k=>"pb_"+k;
+const ls = {get(k,d){try{const v=localStorage.getItem(LS(k));return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(LS(k),JSON.stringify(v))}catch(e){}}};
+let me = ls.get("me",null); // {code, topic}
+let data = {}; // key -> {v,t,by}
+let outbox = ls.get("outbox",[]);
+let tab = ls.get("tab","ulohy"), place = ls.get("place","m");
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function loadData(){data = me&&me.topic ? ls.get("data_"+me.topic,{}) : {}}
+function saveLocal(){ls.set("data_"+me.topic,data)}
+
+/* ======= SYNCHRONIZÁCIA ======= */
+function hdr(ct){const h={apikey:KEY};if(KEY.startsWith("eyJ"))h.Authorization="Bearer "+KEY;if(ct)h["Content-Type"]=ct;return h}
+async function rpc(fn,args){
+  const r = await fetch(URLB+"/rest/v1/rpc/"+fn,{method:"POST",headers:hdr("application/json"),body:JSON.stringify(args)});
+  const t = await r.text(); let j=null; try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok) throw new Error((j&&j.message)||"chyba "+r.status);
+  return j;
+}
+function setSync(state,txt){$("#sDot").className="dot"+(state==="ok"?"":state==="off"?" off":" err");$("#sTxt").textContent=txt}
+function refreshSync(){
+  if(!API){setSync("off","bez databázy");return}
+  if(!navigator.onLine){setSync("off","offline · "+outbox.length+" čaká");return}
+  setSync(outbox.length?"off":"ok", outbox.length?"odosielam…":"uložené");
+}
+let flushing=false;
+async function flush(){
+  if(!API||flushing||!navigator.onLine||!outbox.length){refreshSync();return}
+  flushing=true;
+  try{
+    const batch = outbox.slice(0,40);
+    await rpc("uloz",{p_kod:me.code,p_polozky:batch});
+    outbox = outbox.slice(batch.length); ls.set("outbox",outbox);
+  }catch(e){setSync("err","nepodarilo sa, skúsim znova")}
+  flushing=false; refreshSync();
+  if(outbox.length&&navigator.onLine) setTimeout(flush,4000);
+}
+async function pull(){
+  if(!API||!navigator.onLine||!me||!me.topic) return;
+  try{
+    const j = await rpc("nacitaj",{p_kod:me.code,p_tema:me.topic});
+    let changed=false;
+    for(const [k,o] of Object.entries(j||{})){
+      if(!data[k]||o.t>data[k].t){data[k]=o;changed=true}
+    }
+    if(changed){saveLocal(); updateFields()}
+  }catch(e){}
+}
+function put(key,value,label){
+  const o={v:value,t:Date.now(),by:me.code}; data[key]=o; saveLocal();
+  outbox = outbox.filter(x=>x.k!==key); outbox.push({k:key,v:value,t:o.t,q:label||"",tp:me.topic}); ls.set("outbox",outbox);
+  refreshSync(); clearTimeout(put.tm); put.tm=setTimeout(flush,1200);
+}
+function updateFields(){
+  document.querySelectorAll("[data-k]").forEach(el=>{
+    if(document.activeElement===el) return;
+    const o=data[el.dataset.k]; if(o&&el.value!==o.v) el.value=o.v;
+  });
+}
+addEventListener("online",()=>{flush();pull()}); addEventListener("offline",refreshSync);
+setInterval(()=>{flush();pull()},20000);
+
+/* ======= PRIHLÁSENIE ======= */
+$("#fLogin").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const code=$("#iCode").value.trim().toUpperCase().replace(/\s/g,"");
+  const err=t=>{$("#loginErr").textContent=t};
+  if(!API){err("Aplikácia ešte nie je prepojená s databázou. Povedz to pani učiteľke.");return}
+  if(!navigator.onLine){err("Na prihlásenie potrebuješ internet. Prihlás sa ešte v škole na Wi-Fi.");return}
+  err("Overujem kód…");
+  let j; try{j=await rpc("prihlas",{p_kod:code})}catch(e){err("Nepodarilo sa spojiť s databázou. Skús to znova.");return}
+  if(!j||!j.ok){err("Tento kód nepoznám. Skontroluj ho, prosím.");return}
+  if(j.rola==="ucitel"){ls.set("teacher",code);startTeacher();return}
+  me={code,topic:j.tema||null}; ls.set("me",me); start();
+});
+
+function start(){
+  $("#vLogin").classList.add("hidden"); $("#vApp").classList.remove("hidden");
+  if(!me.topic){renderPickTopic();return}
+  loadData(); $("#hTopic").textContent="Téma "+me.topic; renderTabs(); render(); flush(); pull();
+}
+
+function renderPickTopic(){
+  $("#tabs").innerHTML=""; $("#hTopic").textContent=me.code; refreshSync();
+  $("#main").innerHTML=`<div class="hero"><h2>Vyberte si tému</h2><p>Obaja z dvojice zvoľte rovnaké číslo témy. Tak budete mať spoločné poznámky a uvidíte, čo napísal ten druhý.</p></div>
+  <div class="topics">${TOPICS.map((x,i)=>`<button data-t="${i+1}"><b>${i+1}</b>${esc(x.t)}</button>`).join("")}</div>`;
+  document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
+    const n=+b.dataset.t;
+    openModal(`<h2>Téma ${n}</h2><p><b>${esc(TOPICS[n-1].t)}</b></p><p class="lead">${esc(TOPICS[n-1].d)}</p><p>Je to vaša téma?</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn y" id="ok">Áno, vybrať</button><button class="btn g" id="no">Späť</button></div>`);
+    $("#no").onclick=closeModal;
+    $("#ok").onclick=async()=>{me.topic=n;ls.set("me",me);closeModal();
+      if(API&&navigator.onLine){try{await rpc("nastav_temu",{p_kod:me.code,p_tema:n})}catch(e){}}
+      else{outbox.push({k:"_topic",v:String(n),t:Date.now(),q:"Výber témy",tp:n});ls.set("outbox",outbox)}
+      start()};
+  });
+}
+
+/* ======= NAVIGÁCIA ======= */
+const ICONS={
+ ulohy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.5" fill="currentColor"/><circle cx="4.5" cy="12" r="1.5" fill="currentColor"/><circle cx="4.5" cy="18" r="1.5" fill="currentColor"/></svg>',
+ exponaty:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="13" r="4"/><path d="M4 8h3l2-3h6l2 3h3v12H4z"/></svg>',
+ podcast:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+ nahravky:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg>'};
+const TABS=[["ulohy","Úlohy"],["exponaty","Exponáty"],["podcast","Podcast"],["nahravky","Nahrávky"]];
+function renderTabs(){
+  $("#tabs").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${tab===k?"on":""}">${ICONS[k]}${l}</button>`).join("");
+  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;ls.set("tab",tab);renderTabs();render();scrollTo(0,0)});
+}
+function render(){({ulohy:rUlohy,exponaty:rExpo,podcast:rPodcast,nahravky:rRec})[tab]();updateFields();bindFields()}
+
+function field(key,label,ph){
+  const v=data[key]?data[key].v:"";
+  return `<label class="q" for="f_${key}">${esc(label)}</label><textarea id="f_${key}" data-k="${key}" data-q="${esc(label)}" placeholder="${esc(ph||"Sem napíš odpoveď…")}">${esc(v)}</textarea><div class="saved" id="s_${key}">${data[key]?whoTxt(data[key]):""}</div>`;
+}
+function whoTxt(o){const t=new Date(o.t);return (o.by===me.code?"Uložené":"Naposledy upravil spolužiak")+" o "+t.getHours()+":"+String(t.getMinutes()).padStart(2,"0")}
+function bindFields(){
+  document.querySelectorAll("[data-k]").forEach(el=>{
+    el.oninput=()=>{clearTimeout(el._t);el._t=setTimeout(()=>{put(el.dataset.k,el.value,el.dataset.q);const s=$("#s_"+el.dataset.k);if(s)s.textContent=whoTxt(data[el.dataset.k])},600)};
+  });
+}
+
+/* ======= ÚLOHY ======= */
+function rUlohy(){
+  const P=[["m","Mendelovo múzeum"],["c","Cestou"],["l","Labyrint"]];
+  const list=STATIONS.filter(s=>s.p===place||(place==="l"&&s.p==="l"));
+  $("#main").innerHTML=`<div class="place">${P.map(([k,l])=>`<button data-p="${k}" class="${place===k?"on":""}">${l}</button>`).join("")}</div>
+  ${list.map(s=>`<div class="card station" style="--c:${s.c}"><div class="num">${esc(s.n)}</div><h2>${esc(s.t)}${s.tp.includes(me.topic)?'<span class="mine">pre vašu tému</span>':""}</h2>
+   <details class="info"${s.tp.includes(me.topic)?" open":""}><summary>Čo potrebuješ vedieť</summary><p>${esc(s.i)}</p></details>
+   ${s.q.map((q,i)=>field(s.id+"_"+i,q)).join("")}</div>`).join("")}
+  <p class="note">Úlohy s označením „pre vašu tému“ sú pre vás najdôležitejšie. Ostatné pomôžu celej triede pri spájaní podcastu.</p>`;
+  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{place=b.dataset.p;ls.set("place",place);render()});
+}
+
+/* ======= EXPONÁTY ======= */
+function rExpo(){
+  $("#main").innerHTML=`<div class="hero"><h2>Exponáty v Mendelovom múzeu</h2><p>Stojíš pri predmete? Ťukni naň a dozvieš sa o ňom viac. Funguje to aj bez internetu.</p></div>
+  <div class="card" style="margin-top:16px"><h3>Neviem, čo to je</h3><p class="lead">Odfoť predmet a aplikácia ti povie, čo vidíš. Potrebuješ internet.</p>
+   <label class="btn y" style="display:inline-flex;align-items:center;margin-top:12px">Odfotiť predmet<input id="iPhoto" type="file" accept="image/*" capture="environment" class="hidden"></label>
+   <div id="aiOut" class="photo"></div></div>
+  <div class="ex">${EXHIBITS.map((x,i)=>`<button data-x="${i}" style="background:${x.c}${x.c===C[5]?";color:#14213a":""}">${esc(x.t)}<small>${x.tp.includes(me.topic)?"pre vašu tému":"ťukni pre info"}</small></button>`).join("")}</div>`;
+  document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{
+    const x=EXHIBITS[+b.dataset.x],k="ex_"+b.dataset.x;
+    openModal(`<h2 style="color:var(--blue)">${esc(x.t)}</h2><p>${esc(x.i)}</p><div class="info"><b>Všimni si:</b> ${esc(x.s)}</div>${field(k,"Moja poznámka k exponátu")}<button class="btn" id="cls" style="margin-top:12px">Zavrieť</button>`);
+    updateFields();bindFields();$("#cls").onclick=closeModal;
+  });
+  $("#iPhoto").onchange=e=>{const f=e.target.files[0];if(f)askAI(f)};
+}
+async function askAI(file){
+  const out=$("#aiOut");
+  if(!API){out.innerHTML='<p class="err">Aplikácia ešte nie je prepojená s databázou, preto rozpoznávanie fotiek nefunguje. Nájdi predmet v zozname nižšie.</p>';return}
+  if(!navigator.onLine){out.innerHTML='<p class="err">Teraz nie si pripojený na internet. Skús to, keď budeš mať signál, alebo nájdi predmet v zozname nižšie.</p>';return}
+  out.innerHTML='<p class="note">Zmenšujem fotku…</p>';
+  try{
+    const b64=await shrink(file,1024);
+    out.innerHTML=`<img src="data:image/jpeg;base64,${b64}" alt="Tvoja fotka"><p class="note">Pýtam sa umelej inteligencie…</p>`;
+    const r=await fetch(URLB+"/functions/v1/rozpoznaj",{method:"POST",headers:hdr("application/json"),body:JSON.stringify({code:me.code,img:b64,tema:TOPICS[me.topic-1].t})});
+    const j=await r.json().catch(()=>({}));
+    if(!j.ok){out.innerHTML='<p class="err"></p>';out.firstChild.textContent=(j.error||"Nepodarilo sa")+". Nájdi predmet v zozname nižšie.";return}
+    const key="ai_"+Date.now();
+    out.innerHTML=`<img src="data:image/jpeg;base64,${b64}" alt="Tvoja fotka"><div class="info" id="aiTxt"></div><p class="note">Odpoveď umelej inteligencie môže obsahovať chyby. Over si ju na popiske v múzeu.</p><button class="btn g" id="aiSave">Uložiť do poznámok</button>`;
+    $("#aiTxt").textContent=j.text;
+    $("#aiSave").onclick=()=>{put(key,j.text,"Odfotený exponát (AI)");$("#aiSave").textContent="Uložené";$("#aiSave").disabled=true};
+  }catch(e){out.innerHTML='<p class="err">Nepodarilo sa. Skús to znova alebo nájdi predmet v zozname nižšie.</p>'}
+}
+function shrink(file,max){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.8).split(",")[1])};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+
+/* ======= PODCAST ======= */
+const PARTS=[["p_uvod","Úvod (asi 1 minúta)","Ako pozdravíte poslucháčov a predstavíte tému? Prvou vetou nadviažte na predchádzajúcu tému."],
+ ["p_jadro","Hlavná časť (asi 5 až 6 minút)","Čo poviete, v akom poradí, aké zaujímavosti a príklady použijete?"],
+ ["p_rozhovor","Otázky na rozhovor","Koho sa spýtate (sprievodca, spolužiak, učiteľka) a na čo?"],
+ ["p_zaver","Záver (asi 1 minúta)","Zhrnutie a veta, ktorou odovzdáte slovo ďalšej téme."],
+ ["p_roly","Kto čo hovorí","Rozdeľte si úlohy vo dvojici."],
+ ["p_zdroje","Kde sme sa to dozvedeli","Expozícia, sprievodca, workshop…"]];
+function rPodcast(){
+  const T=TOPICS[me.topic-1];
+  const words=PARTS.slice(0,4).reduce((a,[k])=>a+((data[k]?.v||"").trim().split(/\s+/).filter(Boolean).length),0);
+  const min=words/130;
+  $("#main").innerHTML=`<div class="hero"><h2>${me.topic}. ${esc(T.t)}</h2><p>${esc(T.d)}</p></div>
+  <div class="card" style="margin-top:16px"><h3>Pomocné otázky</h3><ol>${T.q.map(q=>`<li>${esc(q)}</li>`).join("")}</ol>
+   <p class="note">Podcast trvá najviac 8 minút. Všetky podcasty potom spojíme v poradí podľa čísel tém, preto myslite na začiatok a koniec.</p></div>
+  <div class="card"><h3>Scenár podcastu</h3>
+   <p class="note" id="len">Váš text by ste prečítali približne za ${min<1?"menej ako minútu":Math.round(min)+" min"}. ${min>8?"Je to viac ako 8 minút, skráťte ho.":""}</p>
+   <div class="meter"><i id="lenBar" style="width:${Math.min(100,min/8*100)}%;background:${min>8?"var(--pink)":"var(--grn)"}"></i></div>
+   ${PARTS.map(([k,l,p])=>field(k,l,p)).join("")}
+   <button class="btn g" id="copy" style="margin-top:14px">Skopírovať scenár</button></div>
+  <div class="card"><h3>Zmeniť tému</h3><p class="note">Ak ste si vybrali zlú tému, môžete ju zmeniť. Poznámky k pôvodnej téme ostanú uložené pri nej.</p><button class="btn g" id="chg">Zmeniť tému</button> <button class="btn g" id="out">Odhlásiť sa</button></div>`;
+  $("#copy").onclick=async()=>{const txt=PARTS.map(([k,l])=>l+"\n"+(data[k]?.v||"")).join("\n\n");try{await navigator.clipboard.writeText(T.t+"\n\n"+txt);$("#copy").textContent="Skopírované"}catch(e){$("#copy").textContent="Nepodarilo sa skopírovať"}};
+  $("#chg").onclick=()=>{me.topic=null;ls.set("me",me);start()};
+  $("#out").onclick=()=>{openModal(`<h2>Odhlásiť sa?</h2><p>Tvoje odpovede ostanú uložené. Znova sa prihlásiš rovnakým kódom.</p><div style="display:flex;gap:10px"><button class="btn p" id="yes">Odhlásiť</button><button class="btn g" id="no">Zostať</button></div>`);$("#no").onclick=closeModal;$("#yes").onclick=()=>{flush();ls.set("me",null);location.reload()}};
+  document.querySelectorAll("[data-k^='p_']").forEach(el=>el.addEventListener("input",()=>{
+    const w=PARTS.slice(0,4).reduce((a,[k])=>a+((k===el.dataset.k?el.value:(data[k]?.v||"")).trim().split(/\s+/).filter(Boolean).length),0),m=w/130;
+    $("#len").textContent=`Váš text by ste prečítali približne za ${m<1?"menej ako minútu":Math.round(m)+" min"}. ${m>8?"Je to viac ako 8 minút, skráťte ho.":""}`;
+    $("#lenBar").style.width=Math.min(100,m/8*100)+"%";$("#lenBar").style.background=m>8?"var(--pink)":"var(--grn)";
+  }));
+}
+
+/* ======= NAHRÁVKY ======= */
+let db;
+function idb(){return db||(db=new Promise((res,rej)=>{const r=indexedDB.open("podcastBrno",1);r.onupgradeneeded=()=>r.result.createObjectStore("rec",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+async function recAll(){const d=await idb();return new Promise(r=>{const q=d.transaction("rec").objectStore("rec").getAll();q.onsuccess=()=>r(q.result.filter(x=>x.topic===me.topic))})}
+async function recPut(o){const d=await idb();return new Promise(r=>{const t=d.transaction("rec","readwrite");t.objectStore("rec").put(o);t.oncomplete=r})}
+async function recDel(id){const d=await idb();return new Promise(r=>{const t=d.transaction("rec","readwrite");t.objectStore("rec").delete(id);t.oncomplete=r})}
+let mr=null,chunks=[],tStart=0,tInt=null;
+const MAXS=180;
+async function rRec(){
+  $("#main").innerHTML=`<div class="card"><h2>Nahrávky</h2><p class="lead">Nahraj rozhovor so sprievodcom, zvuky podzemia alebo vlastný komentár. Jedna nahrávka môže mať najviac 3 minúty.</p>
+   <input id="recName" type="text" placeholder="Názov nahrávky, napr. Rozhovor so sprievodcom" style="margin-top:14px">
+   <button class="big" id="recBtn">Nahrávať</button><div class="timer" id="recT">0:00</div>
+   <p class="note">Nahrávky sa uložia v tvojom mobile. Keď budeš mať internet, pošlú sa pani učiteľke.</p></div>
+  <div class="card"><h3>Moje nahrávky</h3><div id="recList"><p class="note">Načítavam…</p></div></div>`;
+  $("#recBtn").onclick=toggleRec; listRec(); uploadRecs();
+}
+async function toggleRec(){
+  if(mr&&mr.state==="recording"){mr.stop();return}
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$("#recT").textContent="Tento mobil nahrávanie nepodporuje";return}
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true});
+    mr=new MediaRecorder(st); chunks=[];
+    mr.ondataavailable=e=>chunks.push(e.data);
+    mr.onstop=async()=>{
+      st.getTracks().forEach(t=>t.stop()); clearInterval(tInt); $("#recBtn").classList.remove("on"); $("#recBtn").textContent="Nahrávať";
+      const blob=new Blob(chunks,{type:mr.mimeType||"audio/webm"});
+      const name=($("#recName").value.trim()||"Nahrávka")+" ("+new Date().toLocaleTimeString("sk",{hour:"2-digit",minute:"2-digit"})+")";
+      await recPut({id:Date.now(),topic:me.topic,code:me.code,name,blob,type:blob.type,sent:false});
+      $("#recName").value=""; $("#recT").textContent="0:00"; listRec(); uploadRecs();
+    };
+    mr.start(); tStart=Date.now(); $("#recBtn").classList.add("on"); $("#recBtn").textContent="Stop";
+    tInt=setInterval(()=>{const s=Math.floor((Date.now()-tStart)/1000);$("#recT").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(s>=MAXS)mr.stop()},250);
+  }catch(e){$("#recT").textContent="Povoľ prístup k mikrofónu";$("#recT").style.fontSize="20px"}
+}
+async function listRec(){
+  const L=await recAll(); const el=$("#recList"); if(!el) return;
+  if(!L.length){el.innerHTML='<p class="note">Zatiaľ žiadne nahrávky.</p>';return}
+  el.innerHTML="";
+  L.sort((a,b)=>b.id-a.id).forEach(r=>{
+    const d=document.createElement("div");d.className="rec";
+    const t=document.createElement("b");t.textContent=r.name;d.append(t);
+    const s=document.createElement("span");s.className="note";s.textContent=r.sent?"odoslané učiteľke":"čaká na internet";d.append(s);
+    const a=document.createElement("audio");a.controls=true;a.src=URL.createObjectURL(r.blob);d.append(a);
+    const dl=document.createElement("a");dl.className="btn g";dl.textContent="Stiahnuť";dl.href=a.src;dl.download=r.name.replace(/[^\w\- ]+/g,"")+(r.type.includes("mp4")?".m4a":".webm");d.append(dl);
+    const x=document.createElement("button");x.className="btn g";x.textContent="Vymazať";
+    x.onclick=()=>{openModal(`<h2>Vymazať nahrávku?</h2><p>Nahrávka sa vymaže z tohto mobilu. ${r.sent?"Kópia u pani učiteľky ostane.":"Ešte nebola odoslaná, stratí sa natrvalo."}</p><div style="display:flex;gap:10px"><button class="btn p" id="yes">Vymazať</button><button class="btn g" id="no">Nechať</button></div>`);$("#no").onclick=closeModal;$("#yes").onclick=async()=>{await recDel(r.id);closeModal();listRec()}};
+    d.append(x); el.append(d);
+  });
+}
+let upl=false;
+async function uploadRecs(){
+  if(!API||upl||!navigator.onLine||!me) return; upl=true;
+  try{for(const r of (await recAll()).filter(x=>!x.sent)){
+    const mime=(r.type||"audio/webm").split(";")[0], ext=mime.includes("mp4")?"m4a":mime.split("/")[1]||"webm";
+    const id=(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2));
+    const path="tema"+r.topic+"/"+id+"."+ext;
+    const up=await fetch(URLB+"/storage/v1/object/nahravky/"+path,{method:"POST",headers:hdr(mime),body:r.blob});
+    if(!up.ok) throw new Error("upload");
+    await rpc("pridaj_nahravku",{p_kod:r.code,p_tema:r.topic,p_nazov:r.name,p_cesta:path}); r.sent=true; await recPut(r);
+  }}catch(e){}
+  upl=false; listRec();
+}
+addEventListener("online",uploadRecs);
+
+/* ======= MODAL ======= */
+function openModal(h){$("#sheet").innerHTML=h;$("#modal").classList.remove("hidden")}
+function closeModal(){$("#modal").classList.add("hidden");if(me&&me.topic&&!ls.get("teacher",""))render()}
+$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+
+/* ======= UČITEĽSKÝ POHĽAD ======= */
+let tInterval=null,open=new Set();
+async function startTeacher(){
+  $("#vLogin").classList.add("hidden");$("#vApp").classList.remove("hidden");$("#tabs").innerHTML="";document.body.style.paddingBottom="20px";
+  $("#hTitle").textContent="Prehľad triedy";$("#hTopic").textContent="učiteľka";
+  if(!API){$("#main").innerHTML='<div class="card"><h2>Chýba prepojenie</h2><p>Doplňte do súboru config.js adresu a kľúč zo Supabase. Postup je v návode.</p></div>';setSync("off","bez databázy");return}
+  await tLoad(); clearInterval(tInterval); tInterval=setInterval(tLoad,20000);
+}
+async function tLoad(){
+  try{
+    const j=await rpc("prehlad",{p_kod:ls.get("teacher","")}); setSync("ok","aktualizované "+new Date().toLocaleTimeString("sk",{hour:"2-digit",minute:"2-digit"}));
+    const total=STATIONS.reduce((a,s)=>a+s.q.length,0)+PARTS.length;
+    $("#main").innerHTML=`<p class="note">Obnovuje sa každých 20 sekúnd. Ťuknite na tému pre podrobnosti. Všetko nájdete aj v Supabase v časti Table Editor.</p><div class="tlist">${TOPICS.map((T,i)=>{
+      const n=i+1,ans=j.answers.filter(a=>+a.topic===n),who=j.logins.filter(l=>+l.topic===n).map(l=>l.code),rec=j.audio.filter(a=>+a.topic===n);
+      const filled=ans.filter(a=>String(a.v).trim()&&!a.k.startsWith("_")).length,last=ans.reduce((m,a)=>Math.max(m,a.t),0);
+      return `<div class="tcard"><button data-o="${n}" style="all:unset;cursor:pointer;display:block;width:100%"><h3>${n}. ${esc(T.t)}</h3>
+       <div class="tmeta">${who.length?esc(who.join(", ")):"nikto zatiaľ nie je prihlásený"} · ${filled} odpovedí z ${total} · nahrávky: ${rec.length}${last?" · naposledy "+new Date(last).toLocaleTimeString("sk",{hour:"2-digit",minute:"2-digit"}):""}</div>
+       <div class="meter"><i style="width:${Math.min(100,filled/total*100)}%"></i></div></button>
+       ${open.has(n)?`<div style="margin-top:10px">${ans.filter(a=>!a.k.startsWith("_")).sort((a,b)=>a.k.localeCompare(b.k)).map(a=>`<div class="ans"><b>${esc(a.q||a.k)} · ${esc(a.by)}</b>${esc(a.v)}</div>`).join("")||'<p class="note">Zatiaľ bez odpovedí.</p>'}
+       ${rec.map(r=>`<div class="ans"><b>Nahrávka · ${esc(r.code)}</b>${`<a href="${esc(URLB+"/storage/v1/object/public/nahravky/"+r.path)}" target="_blank" rel="noopener">${esc(r.name)}</a>`}</div>`).join("")}</div>`:""}</div>`}).join("")}</div>
+      <button class="btn g" id="tOut" style="margin-top:16px">Odhlásiť sa</button>`;
+    document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const n=+b.dataset.o;open.has(n)?open.delete(n):open.add(n);tLoad()});
+    $("#tOut").onclick=()=>{ls.set("teacher","");location.reload()};
+  }catch(e){setSync("err","nepodarilo sa načítať")}
+}
+
+/* ======= ŠTART ======= */
+if(ls.get("teacher","")) startTeacher(); else if(me) start();
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
