@@ -295,7 +295,7 @@ function updateFields(){
   });
 }
 addEventListener("online",()=>{flush();pull()}); addEventListener("offline",refreshSync);
-setInterval(()=>{flush();pull()},20000);
+setInterval(()=>{flush();pull();if(me&&me.topic)uploadRecs()},20000);
 
 /* ======= PRIHLÁSENIE ======= */
 $("#fLogin").addEventListener("submit",async e=>{
@@ -314,7 +314,7 @@ $("#fLogin").addEventListener("submit",async e=>{
 function start(){
   $("#vLogin").classList.add("hidden"); $("#vApp").classList.remove("hidden");
   if(!me.topic){renderPickTopic();return}
-  loadData(); $("#hTopic").textContent="Téma "+me.topic; $("#hHelp").classList.remove("hidden");$("#hSet").classList.remove("hidden"); renderTabs(); render(); flush(); pull(); processPhotos();
+  loadData(); $("#hTopic").textContent="Téma "+me.topic; $("#hHelp").classList.remove("hidden");$("#hSet").classList.remove("hidden"); renderTabs(); render(); flush(); pull(); processPhotos(); uploadRecs();
 }
 
 const STEPS=[
